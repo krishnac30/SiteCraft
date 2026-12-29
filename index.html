@@ -1,0 +1,2495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="SiteCraft" />
+  <meta name="theme-color" content="#FFFDF7" />
+  <title>SiteCraft</title>
+  <style>
+    :root {
+      --bg: #FFFDF7;
+      --dot: #E2E8F0;
+      --card: #FFFFFF;
+      --ink: #1E293B;
+      --muted: #64748B;
+      --border: #1E293B;
+      --shadow: 0 3px 0 #1E293B;
+      --shadow-sm: 0 2px 0 #1E293B;
+      --purple: #8B5CF6;
+      --purple-soft: #EDE9FE;
+      --yellow: #FCD34D;
+      --yellow-soft: #FEF3C7;
+      --emerald: #10B981;
+      --emerald-soft: #D1FAE5;
+      --sky: #3B82F6;
+      --sky-soft: #DBEAFE;
+      --rose: #F43F5E;
+      --rose-soft: #FCE7F3;
+      --slate-soft: #F1F5F9;
+      --radius: 16px;
+      --radius-sm: 12px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--dot) 1.35px, transparent 1.35px);
+      background-size: 20px 20px;
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.4;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding-top: calc(10px + var(--safe-top));
+      padding-left: 10px;
+      padding-right: 10px;
+    }
+
+    /* Main Workspace Container — dynamic bottom padding set via JS to clear dock cleanly */
+    #main-content {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: calc(96px + var(--safe-bottom));
+    }
+
+    body.has-composer #main-content {
+      padding-bottom: calc(164px + var(--safe-bottom));
+    }
+
+    /* Tactile Game-UI Cards (zero internal borders/dividers) */
+    .card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-soft {
+      background: var(--slate-soft);
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card-amber {
+      background: var(--yellow-soft);
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card-done {
+      opacity: 0.72;
+      background: #F8FAFC;
+    }
+
+    /* Buttons & Compact Controls */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border: 2px solid var(--border);
+      border-radius: 11px;
+      box-shadow: var(--shadow-sm);
+      background: #FFFFFF;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 12.5px;
+      min-height: 36px;
+      padding: 6px 11px;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      white-space: nowrap;
+      text-decoration: none;
+      font-family: inherit;
+      flex-shrink: 0;
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 0 0 var(--border);
+    }
+
+    .btn-sm {
+      font-size: 12px;
+      min-height: 30px;
+      padding: 3px 9px;
+      border-radius: 9px;
+    }
+
+    .btn-icon {
+      min-width: 30px;
+      width: 30px;
+      min-height: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 9px;
+    }
+
+    .btn-purple { background: var(--purple); color: #FFFFFF; }
+    .btn-yellow { background: var(--yellow); color: var(--ink); }
+    .btn-emerald { background: var(--emerald); color: #FFFFFF; }
+    .btn-sky { background: var(--sky); color: #FFFFFF; }
+    .btn-rose { background: var(--rose); color: #FFFFFF; }
+    .btn-dark { background: var(--ink); color: #FFFFFF; }
+    .btn-flat { border: none; box-shadow: none; background: var(--slate-soft); }
+
+    /* Pills (clean soft-tinted, borderless by default inside cards) */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: none;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      background: var(--slate-soft);
+      color: var(--ink);
+      font-family: inherit;
+      line-height: 1.2;
+    }
+    button.pill { cursor: pointer; }
+    .pill-purple { background: var(--purple-soft); color: #5B21B6; }
+    .pill-yellow { background: var(--yellow-soft); color: #92400E; }
+    .pill-emerald { background: var(--emerald-soft); color: #065F46; }
+    .pill-sky { background: var(--sky-soft); color: #1E40AF; }
+    .pill-rose { background: var(--rose-soft); color: #9F1239; }
+    .pill-active { background: var(--ink); color: #FFFFFF; }
+
+    /* Form Controls */
+    .input, .select, .textarea {
+      width: 100%;
+      border: 2px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 10px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #FFFFFF;
+      color: var(--ink);
+      outline: none;
+      min-height: 38px;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      box-shadow: 0 0 0 3px var(--sky-soft);
+      border-color: var(--sky);
+    }
+    .textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+    .field-label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    /* Layout Helpers */
+    .row { display: flex; align-items: center; gap: 6px; }
+    .row-tight { display: flex; align-items: center; gap: 4px; }
+    .row-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .between-wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+    .col { display: flex; flex-direction: column; gap: 8px; }
+    .col-tight { display: flex; flex-direction: column; gap: 4px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+    .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 6px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .tiny { font-size: 11px; color: var(--muted); }
+    .fw-800 { font-weight: 800; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 600px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .grid-cards { grid-template-columns: 1fr; }
+    }
+
+    /* Segmented View Toggle (no outer wrapper box or heavy bottom border) */
+    .seg-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Completed Label (lightweight, no heavy horizontal rule) */
+    .completed-label {
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      padding: 6px 4px 0;
+    }
+
+    /* ==================== TASK CARD (AGGRESSIVELY SIMPLIFIED) ==================== */
+    .task-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      transition: opacity 0.12s ease;
+    }
+    .task-card.is-done {
+      opacity: 0.68;
+      background: #F8FAFC;
+    }
+
+    .task-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .drag-grip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 28px;
+      color: #94A3B8;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      flex-shrink: 0;
+      border-radius: 6px;
+    }
+    .drag-grip:active { color: var(--ink); background: var(--slate-soft); cursor: grabbing; }
+
+    .status-dot-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      background: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+    }
+    .status-dot-btn.s-notstarted { background: #E2E8F0; }
+    .status-dot-btn.s-inprogress { background: var(--sky); }
+    .status-dot-btn.s-blocked { background: var(--rose); }
+    .status-dot-btn.s-completed { background: var(--emerald); color: #FFFFFF; }
+
+    .task-title {
+      flex: 1;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--ink);
+      cursor: pointer;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .task-card.is-done .task-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    /* Task preview item rows (borderless soft-tinted pills, max 3 combined) */
+    .task-preview-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .preview-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      border: none;
+      border-radius: 10px;
+      padding: 6px 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      min-width: 0;
+    }
+    .preview-row.is-pinned { background: var(--yellow-soft); }
+    .preview-row.is-sub { background: var(--slate-soft); }
+    .preview-row span.txt {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .preview-row.is-checked span.txt {
+      text-decoration: line-through;
+      color: #64748B;
+    }
+
+    .mini-check {
+      width: 17px;
+      height: 17px;
+      border-radius: 5px;
+      border: 1.8px solid var(--border);
+      background: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #FFFFFF;
+    }
+    .mini-check.checked { background: var(--emerald); border-color: #065F46; }
+
+    /* Float-and-Move Ghost Card & Drop Slot */
+    .drag-placeholder {
+      border: 2.5px dashed var(--sky);
+      background: var(--sky-soft);
+      border-radius: var(--radius);
+      opacity: 0.7;
+    }
+    .drag-ghost {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      transform: scale(1.03) rotate(1deg);
+      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.25), 0 4px 0 #1E293B;
+      opacity: 0.96;
+      margin: 0 !important;
+    }
+    .task-card.is-dragging-source { opacity: 0.25; }
+
+    /* List View rows */
+    .list-stack { display: flex; flex-direction: column; gap: 8px; }
+
+    /* Timeline / Gantt */
+    .gantt-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .gantt-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+    }
+    .gantt-lbl {
+      width: 145px;
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .gantt-track {
+      position: relative;
+      flex: 1;
+      height: 26px;
+      min-width: 220px;
+      background: var(--slate-soft);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .gantt-bar {
+      position: absolute;
+      top: 4px;
+      height: 18px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+    }
+    .gantt-actual {
+      position: absolute;
+      top: 1px;
+      bottom: 1px;
+      width: 6px;
+      border-radius: 999px;
+      background: var(--emerald);
+      border: 1.5px solid #064E3B;
+    }
+    .gantt-today {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--rose);
+      z-index: 2;
+    }
+
+    /* Calendar Grid */
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .cal-cell {
+      min-height: 60px;
+      background: var(--slate-soft);
+      border-radius: 10px;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      cursor: pointer;
+      overflow: hidden;
+      border: 2px solid transparent;
+    }
+    .cal-cell.empty { background: transparent; cursor: default; }
+    .cal-cell.selected {
+      background: var(--yellow-soft);
+      border-color: var(--border);
+      box-shadow: 0 2px 0 var(--border);
+    }
+    .cal-num {
+      font-size: 11px;
+      font-weight: 900;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cal-num.today { background: var(--rose); color: #FFFFFF; }
+    .cal-chip {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Learning Card */
+    .learning-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .learning-body {
+      font-size: 13.5px;
+      color: var(--ink);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Check row inside modals (borderless soft fill) */
+    .check-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #FFFFFF;
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-size: 13px;
+    }
+    .check-item.slate { background: var(--slate-soft); }
+
+    /* Highlight Pulse for Stock Deep-Link */
+    @keyframes pulseStock {
+      0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.8), var(--shadow); }
+      70% { box-shadow: 0 0 0 10px rgba(59, 130, 246, 0), var(--shadow); }
+      100% { box-shadow: var(--shadow); }
+    }
+    .pulse-stock { animation: pulseStock 1s ease-out 2; background: var(--sky-soft); }
+
+    /* Thumbnails */
+    .thumb-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .thumb {
+      position: relative;
+      width: 60px;
+      height: 60px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      overflow: hidden;
+      background: var(--slate-soft);
+      cursor: pointer;
+    }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb-rm {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--rose);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* ==================== UNIFIED FIXED BOTTOM DOCK ==================== */
+    #bottom-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 550;
+      padding: 8px 10px calc(10px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+      pointer-events: none;
+      background: linear-gradient(to top, rgba(255, 253, 247, 0.96) 55%, rgba(255, 253, 247, 0));
+    }
+
+    .dock-inner {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    /* Quick-Learning Composer sitting directly above Search + Menu */
+    .quick-composer {
+      position: relative;
+      background: #FFFFFF;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Upward Assign Topic Popover */
+    .topic-popover {
+      position: fixed;
+      right: 12px;
+      bottom: calc(134px + var(--safe-bottom));
+      width: min(300px, calc(100vw - 24px));
+      background: #FFFFFF;
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22), 0 4px 0 var(--border);
+      padding: 12px;
+      z-index: 700;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 62dvh;
+      overflow-y: auto;
+    }
+
+    .topic-option {
+      width: 100%;
+      text-align: left;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 800;
+      background: var(--slate-soft);
+      color: var(--ink);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .topic-option.active {
+      background: var(--purple);
+      color: #FFFFFF;
+    }
+
+    /* Search Pill + Yellow Menu FAB row */
+    .dock-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-pill {
+      flex: 1;
+      height: 48px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      background: rgba(255, 255, 255, 0.96);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 10px 0 13px;
+      min-width: 0;
+    }
+    .search-pill input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 14.5px;
+      font-family: inherit;
+      color: var(--ink);
+      outline: none;
+      min-width: 0;
+    }
+    .search-clear {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: none;
+      background: var(--slate-soft);
+      color: var(--ink);
+      font-weight: 900;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    #fab-menu-btn {
+      height: 48px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      background: var(--yellow);
+      color: var(--ink);
+      font-weight: 900;
+      font-size: 14px;
+      padding: 0 15px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-family: inherit;
+      z-index: 600;
+    }
+    #fab-menu-btn.open { background: var(--ink); color: #FFFFFF; }
+    .fab-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+    }
+
+    /* Option C Drawer */
+    #drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.32);
+      z-index: 580;
+      display: none;
+    }
+    #drawer-backdrop.open { display: block; }
+
+    #drawer-panel {
+      position: fixed;
+      right: 10px;
+      bottom: calc(68px + var(--safe-bottom));
+      width: 256px;
+      background: #FFFFFF;
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22), 0 4px 0 var(--border);
+      padding: 10px;
+      z-index: 610;
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+    }
+    #drawer-panel.open { display: flex; }
+
+    .drawer-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      background: #FFFFFF;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+      min-height: 40px;
+    }
+    .drawer-item.active {
+      border-color: var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Modals & Global Large Note Reader/Editor Popup */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      overflow-y: auto;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 720px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25), 0 5px 0 var(--border);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .modal-sm { max-width: 460px; }
+
+    .note-sheet {
+      width: 100%;
+      max-width: 680px;
+      height: 86dvh;
+      background: #FFFDF7;
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.28), 0 5px 0 var(--border);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .note-sheet-textarea {
+      flex: 1;
+      width: 100%;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 16px;
+      line-height: 1.6;
+      font-family: inherit;
+      background: #FFFFFF;
+      color: var(--ink);
+      resize: none;
+      outline: none;
+    }
+
+    /* Toast & Global Error Fallback */
+    #toast-bar {
+      position: fixed;
+      top: calc(10px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1500;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      pointer-events: none;
+      max-width: 92vw;
+    }
+    .toast {
+      background: var(--ink);
+      color: #FFFFFF;
+      border: 2px solid var(--yellow);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+    .toast.err { border-color: var(--rose); background: #881337; }
+    #fatal-banner {
+      display: none;
+      background: #FEE2E2;
+      color: #991B1B;
+      border: 2px solid #991B1B;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div id="fatal-banner"></div>
+  <div id="toast-bar"></div>
+
+  <!-- Main Workspace Root (Zero Top Header Chrome) -->
+  <main id="main-content">
+    <div class="card" style="text-align:center;font-weight:800;">Loading SiteCraft...</div>
+  </main>
+
+  <!-- Popovers, Modals, Lightbox -->
+  <div id="popover-root"></div>
+  <div id="modal-root"></div>
+  <div id="note-modal-root"></div>
+  <div id="lightbox-root"></div>
+
+  <!-- Option C Corner Quick-Menu Drawer -->
+  <div id="drawer-backdrop" data-action="close-drawer"></div>
+  <aside id="drawer-panel" aria-label="Workspace Menu"></aside>
+
+  <!-- Unified Fixed Bottom Dock (Quick Composer + Safari Search Pill + Menu FAB) -->
+  <div id="bottom-dock">
+    <div class="dock-inner">
+      <div id="composer-slot"></div>
+      <div class="dock-bar">
+        <div class="search-pill">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2.5" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+          </svg>
+          <input id="safari-search-input" type="search" placeholder="Search tasks..." autocomplete="off" />
+          <button id="safari-search-clear" type="button" class="search-clear hidden" data-action="clear-search" aria-label="Clear">×</button>
+        </div>
+        <button id="fab-menu-btn" type="button" data-action="toggle-drawer" aria-expanded="false">
+          <span id="fab-icon-wrap"></span>
+          <span id="fab-label">Menu</span>
+          <span id="fab-dot" class="fab-dot"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==================== GLOBAL ERROR GUARD ====================
+      function showToast(msg, isErr) {
+        try {
+          var bar = document.getElementById('toast-bar');
+          if (!bar) return;
+          var d = document.createElement('div');
+          d.className = 'toast' + (isErr ? ' err' : '');
+          d.textContent = msg;
+          bar.appendChild(d);
+          setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, isErr ? 4200 : 2200);
+        } catch (e) {}
+      }
+
+      function showFatal(msg) {
+        try {
+          var b = document.getElementById('fatal-banner');
+          if (b) { b.style.display = 'block'; b.textContent = 'SiteCraft notice: ' + msg; }
+        } catch (e) {}
+      }
+
+      window.addEventListener('error', function (e) {
+        showFatal(e && e.message ? e.message : 'Unexpected script error');
+      });
+      window.addEventListener('unhandledrejection', function (e) {
+        showToast('Storage warning: ' + (e && e.reason ? String(e.reason) : 'async issue'), true);
+      });
+
+      // ==================== INLINE SVG ICONS ====================
+      var ICONS = {
+        menu: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>',
+        close: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>',
+        plus: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+        check: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+        grip: '<svg width="12" height="16" viewBox="0 0 12 16" fill="currentColor"><circle cx="3.5" cy="3" r="1.4"/><circle cx="8.5" cy="3" r="1.4"/><circle cx="3.5" cy="8" r="1.4"/><circle cx="8.5" cy="8" r="1.4"/><circle cx="3.5" cy="13" r="1.4"/><circle cx="8.5" cy="13" r="1.4"/></svg>',
+        pin: '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M16 3l5 5-2 2-3-1-5 5 1 4-2 2-4-4-4 4-1-1 4-4-4-4 2-2 4 1 5-5-1-3 2-2z"/></svg>',
+        expand: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>',
+        trash: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>',
+        tasks: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>',
+        calendar: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>',
+        materials: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 2L3 7l9 5 9-5-9-5z"/><path d="M3 17l9 5 9-5M3 12l9 5 9-5"/></svg>',
+        workers: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><path d="M16 4.5a3 3 0 010 6M22 20c0-2.5-1.7-4.7-4-5.5"/></svg>',
+        people: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 19a4 4 0 014-4h8a4 4 0 014 4"/><circle cx="12" cy="8" r="4"/></svg>',
+        learnings: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.7c.7.6 1 1.3 1 2.3h6c0-1 .3-1.7 1-2.3A7 7 0 0012 2z"/></svg>'
+      };
+
+      var WORKSPACES = [
+        { id: 'tasks', label: 'Tasks & Schedule', bg: '#DBEAFE', dot: '#3B82F6', icon: ICONS.tasks, ph: 'Search tasks...' },
+        { id: 'calendar', label: 'Calendar', bg: '#EDE9FE', dot: '#8B5CF6', icon: ICONS.calendar, ph: 'Search calendar...' },
+        { id: 'materials', label: 'Materials & Receipts', bg: '#FEF3C7', dot: '#FCD34D', icon: ICONS.materials, ph: 'Search orders...' },
+        { id: 'workers', label: 'Daily Wage Labour', bg: '#D1FAE5', dot: '#10B981', icon: ICONS.workers, ph: 'Search workers...' },
+        { id: 'people', label: 'People & Trades', bg: '#EDE9FE', dot: '#8B5CF6', icon: ICONS.people, ph: 'Search people...' },
+        { id: 'learnings', label: 'Learnings', bg: '#FCE7F3', dot: '#F43F5E', icon: ICONS.learnings, ph: 'Search learnings...' }
+      ];
+
+      var UNITS = ['bags', 'kg', 'tons', 'cft', 'nos', 'sq ft', 'liters'];
+      var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      var MONTHS_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      var STATUSES = ['Not Started', 'In Progress', 'Blocked', 'Completed'];
+
+      // ==================== HELPERS ====================
+      function esc(s) {
+        if (s === null || s === undefined) return '';
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+      function uid(p) { return (p || 'id') + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6); }
+      function norm(s) { return String(s || '').trim().toLowerCase(); }
+      function todayISO(offset) {
+        var d = new Date();
+        d.setHours(12, 0, 0, 0);
+        if (offset) d.setDate(d.getDate() + offset);
+        return d.toISOString().slice(0, 10);
+      }
+      function fmtDate(iso) {
+        if (!iso) return '—';
+        var p = String(iso).split('-');
+        if (p.length !== 3) return iso;
+        return p[2] + ' ' + (MONTHS[parseInt(p[1], 10) - 1] || p[1]) + ' ' + p[0];
+      }
+      function fmtINR(v) {
+        var n = Number(v) || 0;
+        try { return '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
+        catch (e) { return '₹' + Math.round(n); }
+      }
+      function daysBetween(a, b) {
+        return Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000);
+      }
+      function statusClass(s) {
+        if (s === 'Completed') return 's-completed';
+        if (s === 'In Progress') return 's-inprogress';
+        if (s === 'Blocked') return 's-blocked';
+        return 's-notstarted';
+      }
+      function statusPillCls(s) {
+        if (s === 'Completed') return 'pill-emerald';
+        if (s === 'In Progress') return 'pill-sky';
+        if (s === 'Blocked') return 'pill-rose';
+        return '';
+      }
+
+      // ==================== REALISTIC VIJAYAWADA SAMPLE DATA ====================
+      function buildDemoState() {
+        return {
+          topics: ['Structural & RCC', 'Waterproofing & MEP', 'Vendor & Cost Control', 'Labour & Safety'],
+          tags: ['Slab', 'Steel', 'Curing', 'Shuttering', 'Concrete', 'Welding', 'Waterproof', 'Footing'],
+          people: [
+            { id: 'p1', name: 'Ar. Mallesh Rao', role: 'Architect', phone: '+91 98481 22334', notes: 'GFC drawings, double-height cutouts, and elevation approvals.', files: [], payments: [
+              { id: 'py1', date: todayISO(-16), amount: 40000, mode: 'Bank Transfer', ref: 'NEFT-8821', taskId: 't1', note: 'Stage 1 slab drawing release' }
+            ]},
+            { id: 'p2', name: 'Raju Naidu', role: 'Welder', phone: '+91 99123 44556', notes: 'MS main gate, staircase stringer, and balcony grill fabrication.', files: [], payments: [
+              { id: 'py2', date: todayISO(-4), amount: 12000, mode: 'UPI', ref: 'UPI-4410', taskId: 't3', note: 'Advance for MS square tubes' }
+            ]},
+            { id: 'p3', name: 'Suresh Reddy', role: 'Civil Contractor', phone: '+91 94401 77889', notes: 'Centering, bar bending, brickwork, and plastering labour.', files: [], payments: [
+              { id: 'py3', date: todayISO(-7), amount: 65000, mode: 'Bank Transfer', ref: 'IMPS-991', taskId: 't1', note: 'Slab 1 shuttering settlement' }
+            ]},
+            { id: 'p4', name: 'Sri Durga Traders', role: 'Cement/Steel Supplier', phone: '+91 866 2456789', notes: 'OPC 53 Cement & Fe550D TMT bars. 15-day credit window.', files: [], payments: [
+              { id: 'py4', date: todayISO(-10), amount: 142500, mode: 'Bank Transfer', ref: 'INV-412', taskId: 't1', note: 'Fe550D 12mm steel 2.5 tons' }
+            ]},
+            { id: 'p5', name: 'Venkat Rao', role: 'Site Engineer', phone: '+91 97012 99887', notes: 'BBS check, cube test reports, and pre-pour inspection.', files: [], payments: [] }
+          ],
+          stock: [
+            { id: 'st1', name: 'OPC 53 Cement', unit: 'bags', qty: 45, minQty: 60, avgPrice: 382.5, lastPrice: 390, lastUpdated: todayISO(-2), notes: 'Stack on wooden pallets away from damp walls.', history: [
+              { id: 'sh1', date: todayISO(-12), delta: 100, type: 'IN', note: 'INV-301 Sri Durga Traders' },
+              { id: 'sh2', date: todayISO(-5), delta: -55, type: 'OUT', note: 'Slab 1 concrete batch' }
+            ]},
+            { id: 'st2', name: 'Fe550D 12mm TMT Steel', unit: 'tons', qty: 1.8, minQty: 1.0, avgPrice: 57000, lastPrice: 57000, lastUpdated: todayISO(-9), notes: 'Cover bundles with tarpaulin during rain.', history: [] },
+            { id: 'st3', name: '20mm Aggregate', unit: 'cft', qty: 140, minQty: 200, avgPrice: 44, lastPrice: 44, lastUpdated: todayISO(-10), notes: 'Crushed granite metal for RCC.', history: [] },
+            { id: 'st4', name: 'M-Sand', unit: 'cft', qty: 260, minQty: 200, avgPrice: 52, lastPrice: 52, lastUpdated: todayISO(-8), notes: 'Washed plastering and concreting grade.', history: [] },
+            { id: 'st5', name: 'Cover Blocks 20mm', unit: 'nos', qty: 320, minQty: 400, avgPrice: 3, lastPrice: 3, lastUpdated: todayISO(-6), notes: 'PVC heavy-duty slab bottom cover.', history: [] },
+            { id: 'st6', name: 'PVC Conduit 25mm', unit: 'nos', qty: 85, minQty: 50, avgPrice: 95, lastPrice: 95, lastUpdated: todayISO(-4), notes: 'HMS electrical conduit pipes.', history: [] },
+            { id: 'st7', name: 'MS Square Tube 40x40', unit: 'nos', qty: 18, minQty: 12, avgPrice: 680, lastPrice: 680, lastUpdated: todayISO(-3), notes: '2mm gauge for main gate frame.', history: [] }
+          ],
+          orders: [
+            { id: 'o1', name: 'OPC 53 Cement', qty: 100, unit: 'bags', taskId: 't2', date: todayISO(1), estUnit: 390, vendor: 'Sri Durga Traders', note: 'Verify batch date under 30 days.' },
+            { id: 'o2', name: 'Cover Blocks 20mm', qty: 500, unit: 'nos', taskId: 't2', date: todayISO(2), estUnit: 3, vendor: 'Sri Durga Traders', note: 'Needed before Slab 2 bar bending.' }
+          ],
+          receipts: [
+            { id: 'r1', name: 'OPC 53 Cement', qty: 100, unit: 'bags', totalCost: 37500, unitCost: 375, vendor: 'Sri Durga Traders', taskId: 't1', date: todayISO(-12), note: 'Batch 44 received clean at gate.', matPhotos: [], billFiles: [] },
+            { id: 'r2', name: 'OPC 53 Cement', qty: 80, unit: 'bags', totalCost: 31200, unitCost: 390, vendor: 'Sri Durga Traders', taskId: 't1', date: todayISO(-2), note: '₹15/bag higher than previous invoice.', matPhotos: [], billFiles: [] },
+            { id: 'r3', name: 'Fe550D 12mm TMT Steel', qty: 2.5, unit: 'tons', totalCost: 142500, unitCost: 57000, vendor: 'Sri Durga Traders', taskId: 't1', date: todayISO(-10), note: 'Weighbridge net weight matched.', matPhotos: [], billFiles: [] }
+          ],
+          tasks: [
+            {
+              id: 't1', order: 0, title: 'Slab 1 Concrete Pouring & Curing', status: 'In Progress',
+              startDate: todayISO(-4), plannedEta: todayISO(2), actualEta: '',
+              reminders: [
+                { id: 'rm1', text: 'Call Venkat Rao for pre-pour cover block check', done: false },
+                { id: 'rm2', text: 'Keep 2 extra vibrator needles ready on slab', done: false }
+              ],
+              subtasks: [
+                { id: 's1', text: 'Check 20mm cover blocks under bottom mesh', done: false },
+                { id: 's2', text: 'Tape electrical fan boxes securely', done: true },
+                { id: 's3', text: 'Build perimeter bunds for 14-day curing', done: false }
+              ],
+              notes: [{ id: 'tn1', date: todayISO(-1), title: 'RMC slot confirmed', text: 'Aparna RMC 18 m³ M25 slot booked for 6:30 AM. Ensure pump pipe clamps are greased.' }],
+              attachments: [],
+              materials: [
+                { id: 'tm1', name: 'OPC 53 Cement', qty: 60, unit: 'bags' },
+                { id: 'tm2', name: 'Fe550D 12mm TMT Steel', qty: 1.0, unit: 'tons' }
+              ],
+              peopleIds: ['p1', 'p3', 'p4', 'p5'],
+              connected: [{ taskId: 't4', dir: 'Blocked by' }, { taskId: 't2', dir: 'Blocks' }],
+              relatedIds: ['t5'],
+              snags: [{ id: 'sn1', text: 'Replace cracked PVC junction box near stair', done: false }],
+              tags: ['Slab', 'Concrete', 'Curing']
+            },
+            {
+              id: 't2', order: 1, title: 'Slab 2 Shuttering & Bar Bending', status: 'Not Started',
+              startDate: todayISO(3), plannedEta: todayISO(10), actualEta: '',
+              reminders: [{ id: 'rm3', text: 'Confirm extra telescopic props count with Suresh', done: false }],
+              subtasks: [
+                { id: 's4', text: 'Inspect jack prop base plates & threads', done: false },
+                { id: 's5', text: 'Apply release oil before tying steel', done: false }
+              ],
+              notes: [],
+              attachments: [],
+              materials: [
+                { id: 'tm3', name: 'Cover Blocks 20mm', qty: 400, unit: 'nos' },
+                { id: 'tm4', name: '20mm Aggregate', qty: 180, unit: 'cft' }
+              ],
+              peopleIds: ['p3', 'p5'],
+              connected: [{ taskId: 't1', dir: 'Blocked by' }],
+              relatedIds: [],
+              snags: [],
+              tags: ['Slab', 'Shuttering', 'Steel']
+            },
+            {
+              id: 't3', order: 2, title: 'Main Gate MS Welding', status: 'Blocked',
+              startDate: todayISO(-5), plannedEta: todayISO(-1), actualEta: '',
+              reminders: [],
+              subtasks: [
+                { id: 's6', text: 'Check pillar anchor plate plumb', done: true },
+                { id: 's7', text: 'Verify frame diagonals before full weld', done: false }
+              ],
+              notes: [{ id: 'tn2', date: todayISO(0), title: 'Tube delivery hold', text: 'Waiting on 40x40 MS square tube restock from Auto Nagar.' }],
+              attachments: [],
+              materials: [{ id: 'tm5', name: 'MS Square Tube 40x40', qty: 20, unit: 'nos' }],
+              peopleIds: ['p2'],
+              connected: [],
+              relatedIds: [],
+              snags: [],
+              tags: ['Welding']
+            },
+            {
+              id: 't5', order: 3, title: 'Plinth Waterproofing', status: 'Not Started',
+              startDate: todayISO(1), plannedEta: todayISO(6), actualEta: '',
+              reminders: [{ id: 'rm4', text: 'Clean loose mortar before first coat', done: false }],
+              subtasks: [
+                { id: 's8', text: 'Apply coat 1 horizontally', done: false },
+                { id: 's9', text: 'Apply coat 2 after 6 hours vertically', done: false }
+              ],
+              notes: [],
+              attachments: [],
+              materials: [],
+              peopleIds: ['p3'],
+              connected: [],
+              relatedIds: ['t1'],
+              snags: [],
+              tags: ['Waterproof']
+            },
+            {
+              id: 't4', order: 4, title: 'Footing Excavation & PCC', status: 'Completed',
+              startDate: todayISO(-18), plannedEta: todayISO(-11), actualEta: todayISO(-11),
+              reminders: [{ id: 'rm5', text: 'Confirm anti-termite spray vendor', done: true }],
+              subtasks: [
+                { id: 's10', text: 'Check pit depth & compaction', done: true },
+                { id: 's11', text: 'Pour 100mm PCC 1:4:8 bed', done: true }
+              ],
+              notes: [],
+              attachments: [],
+              materials: [{ id: 'tm6', name: 'M-Sand', qty: 100, unit: 'cft' }],
+              peopleIds: ['p3', 'p5'],
+              connected: [{ taskId: 't1', dir: 'Blocks' }],
+              relatedIds: [],
+              snags: [],
+              tags: ['Footing', 'Concrete']
+            }
+          ],
+          workers: [
+            { id: 'w1', date: todayISO(0), role: 'Mason', count: 4, wage: 950, taskId: 't1', paid: false, note: 'Slab 1 beam edge shuttering.' },
+            { id: 'w2', date: todayISO(0), role: 'Helper', count: 8, wage: 650, taskId: 't1', paid: false, note: 'Material shifting & curing.' },
+            { id: 'w3', date: todayISO(-1), role: 'Bar Bender', count: 5, wage: 880, taskId: 't1', paid: true, note: 'Crank bar binding complete.' },
+            { id: 'w4', date: todayISO(-2), role: 'Welder', count: 2, wage: 1100, taskId: 't3', paid: true, note: 'Gate pillar anchor tack welding.' }
+          ],
+          events: [
+            { id: 'ev1', date: todayISO(1), title: 'Architect Slab Inspection', type: 'Architect Visit', note: '10:30 AM — review Slab 1 cutout.' },
+            { id: 'ev2', date: todayISO(7), title: '14-Day Slab 1 Curing Check', type: 'Curing Check', note: 'Verify ponding water level.' },
+            { id: 'ev3', date: todayISO(2), title: 'Cement Delivery', type: 'Delivery', note: '100 bags OPC 53 arriving at gate.' }
+          ],
+          learnings: [
+            { id: 'l1', date: todayISO(-5), topic: 'Structural & RCC', title: 'Cover blocks before RMC', text: 'Verify 20mm PVC cover blocks under bottom crank bars 2 hours before RMC arrives so workers walking on the mesh never expose steel.', sourceTaskId: 't1', tags: ['Slab', 'Steel', 'Concrete'] },
+            { id: 'l2', date: todayISO(-4), topic: 'Structural & RCC', title: 'Wet gunny curing for 14 days', text: 'Keep columns wrapped in wet gunny bags and slabs flooded inside mortar bunds for 14 full days to eliminate hairline shrinkage cracks.', sourceTaskId: 't1', tags: ['Slab', 'Curing'] },
+            { id: 'l3', date: todayISO(-3), topic: 'Vendor & Cost Control', title: 'Verify TMT bundle weighbridge slip', text: 'Always cross-check physical weighbridge net weight slip against the supplier invoice before unloading Fe550D TMT bundles.', sourceTaskId: '', tags: ['Steel'] },
+            { id: 'l4', date: todayISO(-2), topic: 'Waterproofing & MEP', title: 'Shuttering oil before steel tying', text: 'Apply release oil on centering plates before bar bending begins; oil dripping onto tied rebar weakens concrete-to-steel bond.', sourceTaskId: 't2', tags: ['Slab', 'Shuttering'] },
+            { id: 'l5', date: todayISO(-1), topic: 'Labour & Safety', title: 'Check welded gate plumb & diagonal', text: 'Measure both diagonals of the welded MS gate frame before full seam welding; even a 6mm twist shows loudly when hanging hinges.', sourceTaskId: 't3', tags: ['Welding'] }
+          ]
+        };
+      }
+
+      // ==================== STORAGE: LOCALSTORAGE + TIMED INDEXEDDB ====================
+      var LS_KEY = 'sitecraft_data_v3';
+      var IDB_NAME = 'sitecraft_files_v1';
+      var state = buildDemoState();
+
+      var ui = {
+        workspace: 'tasks',
+        drawerOpen: false,
+        search: '',
+        taskView: 'board',
+        taskDraft: null,
+        calYear: new Date().getFullYear(),
+        calMonth: new Date().getMonth(),
+        calSelected: todayISO(0),
+        matTab: 'orders',
+        highlightStockId: '',
+        orderDraft: null,
+        stockDraft: null,
+        workerDraft: null,
+        personModalId: null,
+        personTab: 'details',
+        // Learnings (top bar completely removed!)
+        learnFilterTopic: '',
+        learnFilterTag: '',
+        composerText: '',
+        composerTopic: 'Structural & RCC',
+        composerTags: [],
+        topicPopoverOpen: false,
+        // Global Large Note Popup
+        notePopup: null
+      };
+
+      function loadLocal() {
+        try {
+          var raw = window.localStorage.getItem(LS_KEY) || window.localStorage.getItem('sitecraft_pwa_v5');
+          if (raw) {
+            var p = JSON.parse(raw);
+            if (p && Array.isArray(p.tasks)) {
+              state = Object.assign(buildDemoState(), p);
+              if (!Array.isArray(state.tags)) state.tags = ['Slab', 'Steel', 'Curing', 'Shuttering', 'Concrete', 'Welding'];
+              state.tasks.forEach(function (t, i) {
+                if (typeof t.order !== 'number') t.order = i;
+                if (t.status === 'To Do') t.status = 'Not Started';
+                if (t.status === 'Waiting') t.status = 'Blocked';
+              });
+            }
+          }
+        } catch (e) {}
+      }
+
+      function openIDB(cb) {
+        var done = false;
+        var timer = setTimeout(function () { if (!done) { done = true; cb(null); } }, 1000);
+        try {
+          if (!window.indexedDB) { clearTimeout(timer); done = true; return cb(null); }
+          var req = window.indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = function (e) {
+            try { var db = e.target.result; if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv'); } catch (err) {}
+          };
+          req.onsuccess = function (e) { if (done) return; done = true; clearTimeout(timer); cb(e.target.result); };
+          req.onerror = function () { if (done) return; done = true; clearTimeout(timer); cb(null); };
+        } catch (e) { if (!done) { done = true; clearTimeout(timer); cb(null); } }
+      }
+
+      function save() {
+        try { window.localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+        openIDB(function (db) {
+          if (!db) return;
+          try { db.transaction('kv', 'readwrite').objectStore('kv').put(state, LS_KEY); } catch (e) {}
+        });
+      }
+
+      function hydrateIDB() {
+        openIDB(function (db) {
+          if (!db) return;
+          try {
+            var req = db.transaction('kv', 'readonly').objectStore('kv').get(LS_KEY);
+            req.onsuccess = function () {
+              if (req.result && Array.isArray(req.result.tasks)) {
+                state = Object.assign(buildDemoState(), req.result);
+                render();
+              }
+            };
+          } catch (e) {}
+        });
+      }
+
+      // ==================== FINDERS ====================
+      function findTask(id) { return state.tasks.find(function (t) { return t.id === id; }) || null; }
+      function findPerson(id) { return state.people.find(function (p) { return p.id === id; }) || null; }
+      function findStockByName(name) {
+        var n = norm(name);
+        return state.stock.find(function (s) { return norm(s.name) === n; }) || null;
+      }
+
+      function getVariance(t) {
+        if (!t.plannedEta) return { label: 'No ETA', cls: '', delayed: false };
+        var ref = t.actualEta || todayISO(0);
+        var diff = daysBetween(t.plannedEta, ref);
+        if (t.status === 'Completed' || t.actualEta) {
+          if (diff === 0) return { label: 'On Time', cls: 'pill-emerald', delayed: false };
+          if (diff < 0) return { label: 'Early ' + Math.abs(diff) + 'd', cls: 'pill-sky', delayed: false };
+          return { label: 'Delayed ' + diff + 'd', cls: 'pill-rose', delayed: true };
+        }
+        if (diff > 0) return { label: 'Delayed ' + diff + 'd', cls: 'pill-rose', delayed: true };
+        if (diff === 0) return { label: 'Due Today', cls: 'pill-yellow', delayed: false };
+        return { label: Math.abs(diff) + 'd left', cls: 'pill-emerald', delayed: false };
+      }
+
+      function getPriceDrift(r) {
+        var n = norm(r.name);
+        var prev = state.receipts.filter(function (x) {
+          return x.id !== r.id && norm(x.name) === n && x.date <= r.date && Number(x.unitCost) > 0;
+        }).sort(function (a, b) { return b.date.localeCompare(a.date); })[0];
+        if (!prev) return null;
+        var diff = Number(r.unitCost) - Number(prev.unitCost);
+        if (Math.abs(diff) < 0.05) return null;
+        return diff > 0
+          ? { label: '+' + fmtINR(diff) + '/' + r.unit + ' higher', cls: 'pill-rose' }
+          : { label: fmtINR(Math.abs(diff)) + '/' + r.unit + ' saved', cls: 'pill-emerald' };
+      }
+
+      function normalizeOrder() {
+        var active = state.tasks.filter(function (t) { return t.status !== 'Completed'; }).sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+        var done = state.tasks.filter(function (t) { return t.status === 'Completed'; });
+        active.forEach(function (t, i) { t.order = i; });
+        done.forEach(function (t, i) { t.order = active.length + i; });
+      }
+
+      // Max 3 combined items: uncompleted pinned -> uncompleted subtasks -> completed subtasks -> completed pinned
+      function getPreviewItems(t) {
+        var rems = (t.reminders || []).map(function (r, i) { return { kind: 'pinned', idx: i, text: r.text, done: !!r.done }; });
+        var subs = (t.subtasks || []).map(function (s, i) { return { kind: 'sub', idx: i, text: s.text, done: !!s.done }; });
+        var combined = []
+          .concat(rems.filter(function (x) { return !x.done; }))
+          .concat(subs.filter(function (x) { return !x.done; }))
+          .concat(subs.filter(function (x) { return x.done; }))
+          .concat(rems.filter(function (x) { return x.done; }));
+        return combined.slice(0, 3);
+      }
+
+      // Image compression via canvas
+      function readFile(file, cb) {
+        var reader = new FileReader();
+        reader.onload = function (e) {
+          if (file.type && file.type.indexOf('image/') === 0) {
+            var img = new Image();
+            img.onload = function () {
+              try {
+                var c = document.createElement('canvas');
+                var max = 1280, w = img.width, h = img.height;
+                if (w > max || h > max) {
+                  if (w > h) { h = Math.round(h * max / w); w = max; }
+                  else { w = Math.round(w * max / h); h = max; }
+                }
+                c.width = w; c.height = h;
+                c.getContext('2d').drawImage(img, 0, 0, w, h);
+                cb({ id: uid('f'), name: file.name, type: 'image/jpeg', size: file.size || 0, dataUrl: c.toDataURL('image/jpeg', 0.78) });
+              } catch (err) {
+                cb({ id: uid('f'), name: file.name, type: file.type, size: file.size || 0, dataUrl: e.target.result });
+              }
+            };
+            img.onerror = function () { cb({ id: uid('f'), name: file.name, type: file.type, size: file.size || 0, dataUrl: e.target.result }); };
+            img.src = e.target.result;
+          } else {
+            cb({ id: uid('f'), name: file.name, type: file.type || 'application/octet-stream', size: file.size || 0, dataUrl: e.target.result });
+          }
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // ==================== GLOBAL LARGE NOTE READER/EDITOR POPUP ====================
+      function openNotePopup(cfg) {
+        ui.notePopup = Object.assign({
+          title: '', text: '', date: todayISO(0), contextLabel: '',
+          isLearning: false, showSaveAsLearning: false, topic: state.topics[0] || '', tags: [], sourceTaskId: ''
+        }, cfg);
+        renderNotePopup();
+      }
+
+      function renderNotePopup() {
+        var root = document.getElementById('note-modal-root');
+        var np = ui.notePopup;
+        if (!root) return;
+        if (!np) { root.innerHTML = ''; return; }
+
+        root.innerHTML =
+          '<div class="modal-backdrop" style="z-index:1100;" data-action="np-bg">' +
+            '<div class="note-sheet">' +
+              '<div class="between">' +
+                '<div class="row-tight">' +
+                  '<span class="pill pill-yellow mono">' + fmtDate(np.date) + '</span>' +
+                  (np.contextLabel ? '<span class="pill pill-sky">' + esc(np.contextLabel) + '</span>' : '') +
+                '</div>' +
+                '<button type="button" class="btn btn-sm btn-icon" data-action="np-close">×</button>' +
+              '</div>' +
+              '<input id="np-title" class="input" style="font-weight:800;font-size:15px;" placeholder="Title (optional)..." value="' + esc(np.title) + '" />' +
+              (np.isLearning
+                ? '<div class="col-tight">' +
+                    '<div class="row-wrap">' + state.topics.map(function (tp) {
+                      return '<button type="button" class="pill ' + (np.topic === tp ? 'pill-active' : 'pill-purple') + '" data-action="np-topic" data-id="' + esc(tp) + '">' + esc(tp) + '</button>';
+                    }).join('') + '</div>' +
+                    '<div class="row-wrap">' + state.tags.map(function (tg) {
+                      var a = (np.tags || []).indexOf(tg) !== -1;
+                      return '<button type="button" class="pill ' + (a ? 'pill-active' : 'pill-rose') + '" data-action="np-tag" data-id="' + esc(tg) + '">#' + esc(tg) + '</button>';
+                    }).join('') + '</div>' +
+                  '</div>'
+                : '') +
+              '<textarea id="np-text" class="note-sheet-textarea" placeholder="Write comfortably...">' + esc(np.text) + '</textarea>' +
+              '<div class="between-wrap">' +
+                '<div class="row-tight">' +
+                  (np.onDelete ? '<button type="button" class="btn btn-sm btn-rose" data-action="np-del">' + ICONS.trash + ' Delete</button>' : '') +
+                  (np.showSaveAsLearning ? '<button type="button" class="btn btn-sm btn-purple" data-action="np-promote">Save as Learning</button>' : '') +
+                '</div>' +
+                '<div class="row-tight">' +
+                  '<button type="button" class="btn btn-sm" data-action="np-close">Cancel</button>' +
+                  '<button type="button" class="btn btn-sm btn-emerald" data-action="np-save">Save</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+      }
+
+      // ==================== 1. TASKS MAIN UI (SIMPLIFIED + FLOAT-AND-MOVE) ====================
+      function renderTaskCard(t) {
+        var isDone = t.status === 'Completed';
+        var items = getPreviewItems(t);
+
+        var itemsHtml = items.length
+          ? '<div class="task-preview-list">' + items.map(function (it) {
+              return '<div class="preview-row ' + (it.kind === 'pinned' ? 'is-pinned' : 'is-sub') + (it.done ? ' is-checked' : '') + '" data-action="toggle-preview-item" data-tid="' + esc(t.id) + '" data-kind="' + it.kind + '" data-idx="' + it.idx + '">' +
+                '<span class="mini-check ' + (it.done ? 'checked' : '') + '">' + (it.done ? ICONS.check : '') + '</span>' +
+                (it.kind === 'pinned' ? '<span style="color:#B45309;display:inline-flex;flex-shrink:0;">' + ICONS.pin + '</span>' : '') +
+                '<span class="txt">' + esc(it.text) + '</span>' +
+              '</div>';
+            }).join('') + '</div>'
+          : '';
+
+        return '<article class="task-card' + (isDone ? ' is-done' : '') + '" data-task-card="' + esc(t.id) + '" data-done="' + (isDone ? '1' : '0') + '">' +
+          '<div class="task-head">' +
+            (!isDone ? '<span class="drag-grip" data-drag-grip="' + esc(t.id) + '" aria-label="Drag to reorder">' + ICONS.grip + '</span>' : '') +
+            '<button type="button" class="status-dot-btn ' + statusClass(t.status) + '" data-action="cycle-task-status" data-id="' + esc(t.id) + '" title="' + esc(t.status) + '">' + (isDone ? ICONS.check : '') + '</button>' +
+            '<div class="task-title" data-longpress="' + esc(t.id) + '" data-action="open-task" data-id="' + esc(t.id) + '">' + esc(t.title) + '</div>' +
+            '<div class="row-tight">' +
+              '<button type="button" class="btn btn-sm btn-icon btn-purple" data-action="quick-task-note" data-id="' + esc(t.id) + '" title="Add Note">' + ICONS.plus + '</button>' +
+              '<button type="button" class="btn btn-sm btn-sky" data-action="open-task" data-id="' + esc(t.id) + '">Edit</button>' +
+            '</div>' +
+          '</div>' +
+          itemsHtml +
+        '</article>';
+      }
+
+      function renderTasksView() {
+        var q = norm(ui.search);
+        var list = state.tasks.filter(function (t) {
+          if (!q) return true;
+          var hay = [t.title, t.status, (t.tags || []).join(' '), (t.reminders || []).map(function (r) { return r.text; }).join(' '), (t.subtasks || []).map(function (s) { return s.text; }).join(' ')].join(' ').toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+
+        var active = list.filter(function (t) { return t.status !== 'Completed'; }).sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+        var done = list.filter(function (t) { return t.status === 'Completed'; });
+
+        // Sleek single top row — no wrapper card, no horizontal border line
+        var topRow = '<div class="between" style="padding:2px 2px 0;">' +
+          '<div class="seg-group">' +
+            ['board', 'list', 'timeline'].map(function (v) {
+              var lbl = v === 'board' ? 'Board' : (v === 'list' ? 'List' : 'Timeline');
+              return '<button type="button" class="btn btn-sm ' + (ui.taskView === v ? 'btn-yellow' : '') + '" data-action="set-task-view" data-id="' + v + '">' + lbl + '</button>';
+            }).join('') +
+          '</div>' +
+          '<button type="button" class="btn btn-sm btn-emerald" data-action="new-task">' + ICONS.plus + ' Task</button>' +
+        '</div>';
+
+        var body = '';
+        if (ui.taskView === 'board' || ui.taskView === 'list') {
+          var cls = ui.taskView === 'board' ? 'grid-cards' : 'list-stack';
+          body = '<div id="active-task-zone" class="' + cls + '">' + active.map(renderTaskCard).join('') + '</div>';
+          if (done.length) {
+            body += '<div class="completed-label">Completed (' + done.length + ')</div>' +
+              '<div class="' + cls + '">' + done.map(renderTaskCard).join('') + '</div>';
+          }
+        } else {
+          // Compact Gantt Timeline
+          var all = active.concat(done);
+          var dates = [todayISO(0)];
+          all.forEach(function (t) { if (t.startDate) dates.push(t.startDate); if (t.plannedEta) dates.push(t.plannedEta); if (t.actualEta) dates.push(t.actualEta); });
+          dates.sort();
+          var minD = dates[0], maxD = dates[dates.length - 1];
+          var span = Math.max(10, daysBetween(minD, maxD) + 4);
+          var todayPct = Math.max(0, Math.min(100, (daysBetween(minD, todayISO(0)) / span) * 100));
+
+          body = '<div class="card gantt-wrap">' + all.map(function (t) {
+            var s = t.startDate || t.plannedEta || todayISO(0), e = t.plannedEta || s;
+            var left = Math.max(0, (daysBetween(minD, s) / span) * 100);
+            var w = Math.max(6, (Math.max(1, daysBetween(s, e)) / span) * 100);
+            var v = getVariance(t);
+            var col = v.delayed ? '#F43F5E' : (t.status === 'Completed' ? '#10B981' : '#3B82F6');
+            var actPct = t.actualEta ? Math.max(0, Math.min(98, (daysBetween(minD, t.actualEta) / span) * 100)) : null;
+            return '<div class="gantt-row">' +
+              '<div class="gantt-lbl">' + esc(t.title) + '</div>' +
+              '<div class="gantt-track" data-action="open-task" data-id="' + esc(t.id) + '">' +
+                '<div class="gantt-today" style="left:' + todayPct + '%"></div>' +
+                '<div class="gantt-bar" style="left:' + left + '%;width:' + w + '%;background:' + col + ';"></div>' +
+                (actPct !== null ? '<div class="gantt-actual" style="left:' + actPct + '%"></div>' : '') +
+              '</div></div>';
+          }).join('') + '</div>';
+        }
+
+        return topRow + body;
+      }
+
+      // ==================== 2. LEARNINGS (ZERO TOP BOX — CARDS IMMEDIATELY!) ====================
+      function renderLearningsView() {
+        var q = norm(ui.search);
+        var list = state.learnings.filter(function (ln) {
+          if (ui.learnFilterTopic && ln.topic !== ui.learnFilterTopic) return false;
+          if (ui.learnFilterTag && (ln.tags || []).indexOf(ui.learnFilterTag) === -1) return false;
+          if (!q) return true;
+          var src = findTask(ln.sourceTaskId);
+          var hay = [(ln.title || ''), ln.text, (ln.topic || ''), (ln.tags || []).join(' '), (src ? src.title : '')].join(' ').toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+
+        var html = '';
+        // Only show a single tiny dismissible chip when actively filtered
+        if (ui.learnFilterTopic || ui.learnFilterTag) {
+          html += '<div class="row-wrap">' +
+            '<button type="button" class="pill pill-active" data-action="clear-learn-filter">Showing: ' + esc(ui.learnFilterTag ? '#' + ui.learnFilterTag : ui.learnFilterTopic) + ' ×</button>' +
+          '</div>';
+        }
+
+        html += '<div class="grid-cards">' + (list.length ? list.map(function (ln) {
+          var src = findTask(ln.sourceTaskId);
+          return '<article class="learning-card" data-action="open-learning" data-id="' + esc(ln.id) + '">' +
+            '<div class="between">' +
+              (ln.topic ? '<button type="button" class="pill pill-purple" data-action="filter-learn-topic" data-id="' + esc(ln.topic) + '">' + esc(ln.topic) + '</button>' : '<span></span>') +
+              '<span class="tiny mono">' + fmtDate(ln.date) + '</span>' +
+            '</div>' +
+            (ln.title ? '<div style="font-size:15px;font-weight:900;">' + esc(ln.title) + '</div>' : '') +
+            '<div class="learning-body">' + esc(ln.text) + '</div>' +
+            ((ln.tags || []).length
+              ? '<div class="row-wrap">' + ln.tags.map(function (tg) {
+                  return '<button type="button" class="pill pill-rose" data-action="filter-learn-tag" data-id="' + esc(tg) + '">#' + esc(tg) + '</button>';
+                }).join('') + '</div>'
+              : '') +
+            (src ? '<button type="button" class="pill pill-sky" style="align-self:flex-start;" data-action="open-task" data-id="' + esc(src.id) + '">From task: ' + esc(src.title) + '</button>' : '') +
+          '</article>';
+        }).join('') : '<div class="card muted" style="text-align:center;">No learnings found.</div>') + '</div>';
+
+        return html;
+      }
+
+      // ==================== 3. CALENDAR (GOOGLE CALENDAR MOBILE STYLE) ====================
+      function renderCalendarView() {
+        var y = ui.calYear, m = ui.calMonth;
+        var first = new Date(y, m, 1).getDay();
+        var days = new Date(y, m + 1, 0).getDate();
+        var today = todayISO(0);
+        var q = norm(ui.search);
+
+        var head = '<div class="between">' +
+          '<div class="row-tight">' +
+            '<button type="button" class="btn btn-sm" data-action="cal-prev">‹</button>' +
+            '<button type="button" class="btn btn-sm btn-yellow" data-action="cal-today">Today</button>' +
+            '<button type="button" class="btn btn-sm" data-action="cal-next">›</button>' +
+            '<strong style="font-size:14.5px;margin-left:4px;">' + MONTHS_FULL[m] + ' ' + y + '</strong>' +
+          '</div>' +
+          '<button type="button" class="btn btn-sm btn-emerald" data-action="cal-focus-add">' + ICONS.plus + ' Event</button>' +
+        '</div>';
+
+        var cells = '';
+        for (var i = 0; i < first; i++) cells += '<div class="cal-cell empty"></div>';
+        for (var d = 1; d <= days; d++) {
+          var iso = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+          var evs = state.events.filter(function (e) { return e.date === iso && (!q || norm(e.title).indexOf(q) !== -1); });
+          var ords = state.orders.filter(function (o) { return o.date === iso && (!q || norm(o.name).indexOf(q) !== -1); });
+          var tks = state.tasks.filter(function (t) { return t.startDate && t.plannedEta && iso >= t.startDate && iso <= t.plannedEta && (!q || norm(t.title).indexOf(q) !== -1); });
+          var chips = [];
+          evs.forEach(function (ev) { chips.push('<div class="cal-chip" style="background:#EDE9FE;">' + esc(ev.title) + '</div>'); });
+          ords.forEach(function (o) { chips.push('<div class="cal-chip" style="background:#FEF3C7;">' + esc(o.name) + '</div>'); });
+          tks.forEach(function (t) {
+            var v = getVariance(t);
+            chips.push('<div class="cal-chip" style="background:' + (v.delayed ? '#FCE7F3' : (t.status === 'Completed' ? '#D1FAE5' : '#DBEAFE')) + ';">' + esc(t.title) + '</div>');
+          });
+          cells += '<div class="cal-cell' + (iso === ui.calSelected ? ' selected' : '') + '" data-action="cal-sel" data-id="' + iso + '">' +
+            '<span class="cal-num' + (iso === today ? ' today' : '') + '">' + d + '</span>' +
+            chips.slice(0, 2).join('') +
+            (chips.length > 2 ? '<span class="tiny fw-800">+' + (chips.length - 2) + '</span>' : '') +
+          '</div>';
+        }
+
+        var selEvs = state.events.filter(function (e) { return e.date === ui.calSelected; });
+        var selOrds = state.orders.filter(function (o) { return o.date === ui.calSelected; });
+        var selTks = state.tasks.filter(function (t) { return t.startDate && t.plannedEta && ui.calSelected >= t.startDate && ui.calSelected <= t.plannedEta; });
+
+        var ag = '';
+        selEvs.forEach(function (ev) {
+          ag += '<div class="card-soft"><div class="between"><span class="pill pill-purple">' + esc(ev.type) + '</span><button type="button" class="btn btn-sm btn-icon btn-rose" data-action="del-event" data-id="' + esc(ev.id) + '">' + ICONS.trash + '</button></div><strong>' + esc(ev.title) + '</strong>' + (ev.note ? '<div class="muted">' + esc(ev.note) + '</div>' : '') + '</div>';
+        });
+        selOrds.forEach(function (o) {
+          ag += '<div class="card-amber" data-action="nav" data-id="materials" style="cursor:pointer;"><span class="pill pill-yellow" style="align-self:flex-start;">Delivery</span><strong>' + esc(o.name) + ' (' + esc(o.qty) + ' ' + esc(o.unit) + ')</strong></div>';
+        });
+        selTks.forEach(function (t) {
+          var v = getVariance(t);
+          ag += '<div class="card-soft" data-action="open-task" data-id="' + esc(t.id) + '" style="cursor:pointer;"><div class="row-tight"><span class="pill ' + statusPillCls(t.status) + '">' + esc(t.status) + '</span><span class="pill ' + v.cls + '">' + esc(v.label) + '</span></div><strong>' + esc(t.title) + '</strong></div>';
+        });
+
+        var agenda = '<div class="card">' +
+          '<strong>' + fmtDate(ui.calSelected) + '</strong>' +
+          (ag || '<div class="muted">No events scheduled on this date.</div>') +
+          '<form id="event-add-form" class="col-tight" style="margin-top:4px;">' +
+            '<div class="grid-2"><input id="ev-title-in" class="input" name="title" placeholder="Site event title..." required /><select class="select" name="type"><option>Architect Visit</option><option>Curing Check</option><option>Inspection</option><option>Delivery</option><option>Payment Due</option></select></div>' +
+            '<div class="row-tight"><input class="input" name="note" placeholder="Note (optional)..." /><button type="submit" class="btn btn-emerald">Add</button></div>' +
+          '</form>' +
+        '</div>';
+
+        return head + '<div class="card"><div class="cal-weekdays"><div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div></div><div class="cal-grid">' + cells + '</div></div>' + agenda;
+      }
+
+      // ==================== 4. MATERIALS & RECEIPTS ====================
+      function renderMaterialsView() {
+        var q = norm(ui.search);
+        var top = '<div class="between">' +
+          '<div class="seg-group">' +
+            '<button type="button" class="btn btn-sm ' + (ui.matTab === 'orders' ? 'btn-yellow' : '') + '" data-action="set-mat-tab" data-id="orders">To Order (' + state.orders.length + ')</button>' +
+            '<button type="button" class="btn btn-sm ' + (ui.matTab === 'receipts' ? 'btn-yellow' : '') + '" data-action="set-mat-tab" data-id="receipts">Paid (' + state.receipts.length + ')</button>' +
+            '<button type="button" class="btn btn-sm ' + (ui.matTab === 'stock' ? 'btn-yellow' : '') + '" data-action="set-mat-tab" data-id="stock">Stock (' + state.stock.length + ')</button>' +
+          '</div>' +
+          '<button type="button" class="btn btn-sm btn-emerald" data-action="new-order">' + ICONS.plus + ' Order</button>' +
+        '</div>';
+
+        var body = '';
+        if (ui.matTab === 'orders') {
+          var ords = state.orders.filter(function (o) { return !q || norm(o.name + ' ' + o.note).indexOf(q) !== -1; });
+          body = '<div class="grid-cards">' + (ords.length ? ords.map(function (o) {
+            var tk = findTask(o.taskId);
+            return '<div class="card">' +
+              '<div class="between"><span class="pill pill-yellow">To Order</span><span class="mono tiny">' + fmtDate(o.date) + '</span></div>' +
+              '<strong style="font-size:15px;">' + esc(o.name) + '</strong>' +
+              '<div class="mono fw-800">' + esc(o.qty) + ' ' + esc(o.unit) + (o.estUnit ? ' • Est. ' + fmtINR(o.qty * o.estUnit) : '') + '</div>' +
+              (tk ? '<span class="pill pill-sky" style="align-self:flex-start;">' + esc(tk.title) + '</span>' : '') +
+              (o.note ? '<div class="muted">' + esc(o.note) + '</div>' : '') +
+              '<div class="between"><button type="button" class="btn btn-sm btn-emerald" data-action="order-receive" data-id="' + esc(o.id) + '">Mark Paid & Receive</button>' +
+                '<div class="row-tight"><button type="button" class="btn btn-sm" data-action="edit-order" data-id="' + esc(o.id) + '">Edit</button><button type="button" class="btn btn-sm btn-icon btn-rose" data-action="del-order" data-id="' + esc(o.id) + '">' + ICONS.trash + '</button></div></div>' +
+            '</div>';
+          }).join('') : '<div class="card muted" style="text-align:center;">No pending orders.</div>') + '</div>';
+        } else if (ui.matTab === 'receipts') {
+          var recs = state.receipts.filter(function (r) { return !q || norm(r.name + ' ' + r.vendor + ' ' + r.note).indexOf(q) !== -1; });
+          var spent = recs.reduce(function (s, r) { return s + (Number(r.totalCost) || 0); }, 0);
+          body = '<div class="kpi-row"><div class="card-soft" style="background:var(--emerald-soft);"><span class="tiny fw-800">TOTAL SPENT</span><strong class="mono" style="font-size:18px;">' + fmtINR(spent) + '</strong></div></div>' +
+            '<div class="grid-cards">' + (recs.length ? recs.map(function (r) {
+              var drift = getPriceDrift(r);
+              var files = (r.matPhotos || []).concat(r.billFiles || []);
+              return '<div class="card">' +
+                '<div class="between"><span class="pill pill-emerald">Paid</span><span class="mono tiny">' + fmtDate(r.date) + '</span></div>' +
+                '<strong style="font-size:15px;">' + esc(r.name) + '</strong>' +
+                '<div class="between"><strong class="mono" style="font-size:16px;">' + fmtINR(r.totalCost) + '</strong><span class="pill pill-emerald mono">' + fmtINR(r.unitCost) + '/' + esc(r.unit) + '</span></div>' +
+                (drift ? '<span class="pill ' + drift.cls + ' mono" style="align-self:flex-start;">' + esc(drift.label) + '</span>' : '') +
+                '<div class="tiny">' + esc(r.qty) + ' ' + esc(r.unit) + (r.vendor ? ' • ' + esc(r.vendor) : '') + '</div>' +
+                (files.length ? '<div class="thumb-row">' + files.map(function (f) {
+                  return f.type && f.type.indexOf('image/') === 0
+                    ? '<div class="thumb" data-action="lightbox" data-src="' + esc(f.dataUrl) + '" data-cap="' + esc(r.name) + '"><img src="' + esc(f.dataUrl) + '" alt=""/></div>'
+                    : '<a class="pill pill-purple" href="' + esc(f.dataUrl) + '" download="' + esc(f.name) + '">' + esc(f.name) + '</a>';
+                }).join('') + '</div>' : '') +
+                '<div class="between"><button type="button" class="btn btn-sm" data-action="jump-stock" data-id="' + esc(r.name) + '">Stock</button><button type="button" class="btn btn-sm btn-icon btn-rose" data-action="del-receipt" data-id="' + esc(r.id) + '">' + ICONS.trash + '</button></div>' +
+              '</div>';
+            }).join('') : '<div class="card muted" style="text-align:center;">No receipts logged.</div>') + '</div>';
+        } else {
+          var stk = state.stock.filter(function (s) { return !q || norm(s.name + ' ' + s.notes).indexOf(q) !== -1; });
+          body = '<div class="grid-cards">' + stk.map(function (s) {
+            var low = Number(s.qty) < Number(s.minQty);
+            var hl = ui.highlightStockId === s.id;
+            return '<div id="stock-' + esc(s.id) + '" class="card' + (hl ? ' pulse-stock' : '') + '">' +
+              '<div class="between"><span class="pill ' + (low ? 'pill-rose' : 'pill-emerald') + '">' + (low ? 'Low Stock' : 'OK') + '</span><span class="mono tiny">' + fmtDate(s.lastUpdated) + '</span></div>' +
+              '<strong style="font-size:15px;">' + esc(s.name) + '</strong>' +
+              '<div class="between"><span class="mono" style="font-size:20px;font-weight:900;">' + esc(s.qty) + ' <span style="font-size:12px;">' + esc(s.unit) + '</span></span>' +
+                '<div class="row-tight"><button type="button" class="btn btn-sm btn-icon" data-action="stock-adj" data-id="' + esc(s.id) + '" data-delta="-1">−</button><button type="button" class="btn btn-sm btn-icon btn-emerald" data-action="stock-adj" data-id="' + esc(s.id) + '" data-delta="1">+</button></div></div>' +
+              '<div class="tiny mono">Avg: ' + fmtINR(s.avgPrice || s.lastPrice) + '/' + esc(s.unit) + '</div>' +
+              '<div class="row-tight"><button type="button" class="btn btn-sm btn-sky" style="flex:1;" data-action="open-stock" data-id="' + esc(s.id) + '">Adjust / History</button><button type="button" class="btn btn-sm btn-yellow" style="flex:1;" data-action="order-from-stock" data-id="' + esc(s.id) + '">Order More</button></div>' +
+            '</div>';
+          }).join('') + '</div>';
+        }
+        return top + body;
+      }
+
+      // ==================== 5. DAILY WAGE LABOUR ====================
+      function renderWorkersView() {
+        var q = norm(ui.search);
+        var list = state.workers.filter(function (w) {
+          if (!q) return true;
+          var tk = findTask(w.taskId);
+          return norm(w.role + ' ' + w.note + ' ' + (tk ? tk.title : '')).indexOf(q) !== -1;
+        });
+        var total = state.workers.reduce(function (s, w) { return s + w.count * w.wage; }, 0);
+        var paid = state.workers.filter(function (w) { return w.paid; }).reduce(function (s, w) { return s + w.count * w.wage; }, 0);
+
+        var kpis = '<div class="kpi-row">' +
+          '<div class="card-soft" style="background:var(--sky-soft);"><span class="tiny fw-800">TOTAL</span><strong class="mono" style="font-size:17px;">' + fmtINR(total) + '</strong></div>' +
+          '<div class="card-soft" style="background:var(--emerald-soft);"><span class="tiny fw-800">PAID</span><strong class="mono" style="font-size:17px;">' + fmtINR(paid) + '</strong></div>' +
+          '<div class="card-soft" style="background:var(--rose-soft);"><span class="tiny fw-800">UNPAID</span><strong class="mono" style="font-size:17px;">' + fmtINR(total - paid) + '</strong></div>' +
+        '</div>';
+
+        var cards = '<div class="grid-cards">' + list.map(function (w) {
+          var tk = findTask(w.taskId);
+          return '<div class="card">' +
+            '<div class="between"><span class="pill ' + (w.paid ? 'pill-emerald' : 'pill-rose') + '">' + (w.paid ? 'Paid ✓' : 'Unpaid') + '</span><span class="mono tiny">' + fmtDate(w.date) + '</span></div>' +
+            '<div class="between"><strong style="font-size:15px;">' + esc(w.role) + ' (' + w.count + ' × ' + fmtINR(w.wage) + ')</strong><strong class="mono">' + fmtINR(w.count * w.wage) + '</strong></div>' +
+            (tk ? '<span class="pill pill-sky" style="align-self:flex-start;">' + esc(tk.title) + '</span>' : '') +
+            (w.note ? '<div class="muted">' + esc(w.note) + '</div>' : '') +
+            '<div class="between"><button type="button" class="btn btn-sm ' + (w.paid ? '' : 'btn-emerald') + '" data-action="toggle-w-paid" data-id="' + esc(w.id) + '">' + (w.paid ? 'Paid ✓' : 'Mark as Paid') + '</button>' +
+              '<div class="row-tight"><button type="button" class="btn btn-sm btn-sky" data-action="edit-w" data-id="' + esc(w.id) + '">Edit</button><button type="button" class="btn btn-sm btn-icon btn-rose" data-action="del-w" data-id="' + esc(w.id) + '">' + ICONS.trash + '</button></div></div>' +
+          '</div>';
+        }).join('') + '</div>';
+
+        var form = '<div class="card" style="background:var(--emerald-soft);">' +
+          '<strong>+ Add Worker Log</strong>' +
+          '<form id="worker-add-form" class="col-tight">' +
+            '<div class="grid-3"><input class="input" type="date" name="date" value="' + todayISO(0) + '" required /><select class="select" name="role"><option>Mason</option><option>Helper</option><option>Bar Bender</option><option>Shuttering Carpenter</option><option>Welder</option><option>Plumber</option><option>Electrician</option></select><select class="select" name="taskId"><option value="">Linked Task</option>' + state.tasks.map(function (t) { return '<option value="' + esc(t.id) + '">' + esc(t.title) + '</option>'; }).join('') + '</select></div>' +
+            '<div class="grid-3"><input class="input mono" type="number" min="1" name="count" placeholder="Count" required /><input class="input mono" type="number" min="1" name="wage" placeholder="Wage ₹" required /><button type="submit" class="btn btn-emerald">Add Log</button></div>' +
+            '<input class="input" name="note" placeholder="Notes (optional)" />' +
+          '</form></div>';
+
+        return kpis + cards + form;
+      }
+
+      // ==================== 6. PEOPLE & TRADES ====================
+      function renderPeopleView() {
+        var q = norm(ui.search);
+        var list = state.people.filter(function (p) { return !q || norm(p.name + ' ' + p.role + ' ' + p.phone).indexOf(q) !== -1; });
+        var cards = '<div class="grid-cards">' + list.map(function (p) {
+          var paid = (p.payments || []).reduce(function (s, x) { return s + Number(x.amount || 0); }, 0);
+          var tcnt = state.tasks.filter(function (t) { return (t.peopleIds || []).indexOf(p.id) !== -1; }).length;
+          return '<div class="card">' +
+            '<div class="between"><span class="pill pill-purple">' + esc(p.role) + '</span>' + (p.phone ? '<a class="pill pill-emerald" href="tel:' + esc(p.phone) + '">Call</a>' : '') + '</div>' +
+            '<strong style="font-size:15.5px;">' + esc(p.name) + '</strong>' +
+            '<div class="row-wrap"><span class="pill pill-emerald mono">Paid: ' + fmtINR(paid) + '</span><span class="pill pill-sky">' + tcnt + ' tasks</span></div>' +
+            '<button type="button" class="btn btn-sm btn-purple" data-action="open-person" data-id="' + esc(p.id) + '">Details, Payments & Files</button>' +
+          '</div>';
+        }).join('') + '</div>';
+        return '<div class="between"><span></span><button type="button" class="btn btn-sm btn-purple" data-action="new-person">' + ICONS.plus + ' Person</button></div>' + cards;
+      }
+
+      // ==================== BOTTOM DOCK, COMPOSER & TOPIC POPOVER ====================
+      function syncBottomDock() {
+        var cur = WORKSPACES.find(function (w) { return w.id === ui.workspace; }) || WORKSPACES[0];
+        var inp = document.getElementById('safari-search-input');
+        var clr = document.getElementById('safari-search-clear');
+        if (inp) {
+          inp.placeholder = ui.workspace === 'materials' ? (ui.matTab === 'stock' ? 'Search stock...' : (ui.matTab === 'receipts' ? 'Search receipts...' : 'Search orders...')) : cur.ph;
+          if (inp.value !== ui.search) inp.value = ui.search;
+        }
+        if (clr) clr.classList.toggle('hidden', !ui.search.trim());
+
+        var fab = document.getElementById('fab-menu-btn');
+        var dot = document.getElementById('fab-dot');
+        var lbl = document.getElementById('fab-label');
+        var iw = document.getElementById('fab-icon-wrap');
+        if (fab) fab.classList.toggle('open', ui.drawerOpen);
+        if (dot) { dot.style.background = cur.dot; dot.style.display = ui.drawerOpen ? 'none' : 'inline-block'; }
+        if (lbl) lbl.textContent = ui.drawerOpen ? 'Close' : 'Menu';
+        if (iw) iw.innerHTML = ui.drawerOpen ? ICONS.close : ICONS.menu;
+
+        document.getElementById('drawer-backdrop').classList.toggle('open', ui.drawerOpen);
+        var panel = document.getElementById('drawer-panel');
+        panel.classList.toggle('open', ui.drawerOpen);
+        panel.innerHTML = WORKSPACES.map(function (w) {
+          var active = w.id === ui.workspace;
+          return '<button type="button" class="drawer-item' + (active ? ' active' : '') + '" style="' + (active ? 'background:' + w.bg : '') + '" data-action="nav" data-id="' + w.id + '">' +
+            '<span class="row">' + w.icon + '<span>' + esc(w.label) + '</span></span>' +
+            '<span class="fab-dot" style="background:' + w.dot + '"></span>' +
+          '</button>';
+        }).join('') +
+        '<div class="row-tight" style="margin-top:4px;">' +
+          '<button type="button" class="btn btn-sm" style="flex:1;" data-action="export-json">Export JSON</button>' +
+          '<button type="button" class="btn btn-sm" style="flex:1;" data-action="import-json">Import</button>' +
+        '</div>' +
+        '<button type="button" class="btn btn-sm btn-rose" data-action="reset-demo">Reset Demo</button>';
+
+        // Docked Quick-Learning Composer
+        var slot = document.getElementById('composer-slot');
+        var popRoot = document.getElementById('popover-root');
+        var isLearn = ui.workspace === 'learnings';
+        document.body.classList.toggle('has-composer', isLearn);
+
+        if (isLearn) {
+          slot.innerHTML = '<div class="quick-composer">' +
+            '<input id="quick-learn-in" class="input" style="border:none;min-height:34px;padding:4px 8px;background:transparent;" placeholder="Quick learning..." value="' + esc(ui.composerText) + '" />' +
+            '<button type="button" class="btn btn-sm btn-icon btn-purple" data-action="toggle-topic-pop" title="Assign Topic & Tags">' + ICONS.plus + '</button>' +
+            '<button type="button" class="btn btn-sm btn-icon btn-sky" data-action="expand-learning" title="Expand Editor">' + ICONS.expand + '</button>' +
+            '<button type="button" class="btn btn-sm btn-emerald" data-action="save-quick-learn">Save</button>' +
+          '</div>';
+
+          if (ui.topicPopoverOpen) {
+            popRoot.innerHTML = '<div class="topic-popover">' +
+              '<div class="between"><span class="field-label" style="margin:0;">Assign Topic</span><button type="button" class="btn btn-sm btn-icon" data-action="toggle-topic-pop">×</button></div>' +
+              '<div class="col-tight">' + state.topics.map(function (tp) {
+                return '<button type="button" class="topic-option' + (ui.composerTopic === tp ? ' active' : '') + '" data-action="pick-comp-topic" data-id="' + esc(tp) + '">' + esc(tp) + '</button>';
+              }).join('') + '</div>' +
+              '<div class="row-tight"><input id="pop-new-topic" class="input" style="min-height:32px;padding:4px 8px;font-size:12.5px;" placeholder="New topic..." /><button type="button" class="btn btn-sm btn-emerald btn-icon" data-action="add-comp-topic">+</button></div>' +
+              '<span class="field-label" style="margin:4px 0 0;">Tags (Optional)</span>' +
+              '<div class="row-wrap">' + state.tags.map(function (tg) {
+                var a = ui.composerTags.indexOf(tg) !== -1;
+                return '<button type="button" class="pill ' + (a ? 'pill-active' : 'pill-rose') + '" data-action="toggle-comp-tag" data-id="' + esc(tg) + '">#' + esc(tg) + '</button>';
+              }).join('') + '</div>' +
+              '<div class="row-tight"><input id="pop-new-tag" class="input" style="min-height:32px;padding:4px 8px;font-size:12.5px;" placeholder="New tag..." /><button type="button" class="btn btn-sm btn-emerald btn-icon" data-action="add-comp-tag">+</button></div>' +
+            '</div>';
+          } else {
+            popRoot.innerHTML = '';
+          }
+        } else {
+          slot.innerHTML = '';
+          popRoot.innerHTML = '';
+          ui.topicPopoverOpen = false;
+        }
+      }
+
+      // ==================== MODALS: EDIT TASK (EXACT ORDER 1→6) ====================
+      function openTaskModal(id) {
+        var existing = id ? findTask(id) : null;
+        ui.taskDraft = existing ? JSON.parse(JSON.stringify(existing)) : {
+          id: '', order: 0, title: '', status: 'Not Started',
+          startDate: todayISO(0), plannedEta: todayISO(5), actualEta: '',
+          reminders: [], subtasks: [], notes: [], attachments: [], materials: [],
+          peopleIds: [], connected: [], relatedIds: [], snags: [], tags: []
+        };
+        renderTaskModal();
+      }
+
+      function renderTaskModal() {
+        var t = ui.taskDraft;
+        var root = document.getElementById('modal-root');
+        if (!t || !root) return;
+        var v = getVariance(t);
+        var others = state.tasks.filter(function (x) { return x.id !== t.id; });
+
+        root.innerHTML = '<div class="modal-backdrop" data-action="close-modal-bg"><div class="modal-card">' +
+          '<div class="row-tight"><input class="input" style="font-weight:900;font-size:15.5px;" data-td="title" value="' + esc(t.title) + '" placeholder="Task title..." />' +
+            '<select class="select" style="width:130px;font-weight:800;" data-td="status">' + STATUSES.map(function (s) { return '<option' + (t.status === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select>' +
+            '<button type="button" class="btn btn-sm btn-icon" data-action="close-modal">×</button></div>' +
+
+          // 1. Pinned Tasks (NO Save as Learning here! Input form down)
+          '<div class="card-amber">' +
+            '<strong style="color:#92400E;">1. Pinned Tasks (Reminders)</strong>' +
+            (t.reminders || []).map(function (r, i) {
+              return '<div class="check-item"><label class="row" style="flex:1;cursor:pointer;"><input type="checkbox"' + (r.done ? ' checked' : '') + ' data-action="td-tog-rem" data-id="' + i + '"/><span style="' + (r.done ? 'text-decoration:line-through;color:#64748B;' : '') + '">' + esc(r.text) + '</span></label><button type="button" class="btn btn-sm btn-icon btn-flat" data-action="td-del-rem" data-id="' + i + '">×</button></div>';
+            }).join('') +
+            '<div class="row-tight"><input id="td-rem-in" class="input" placeholder="Add pinned reminder..." /><button type="button" class="btn btn-sm btn-yellow btn-icon" data-action="td-add-rem">+</button></div>' +
+          '</div>' +
+
+          // 2. Sub-Tasks (Input form down)
+          '<div class="card-soft">' +
+            '<strong>2. Sub-Tasks</strong>' +
+            (t.subtasks || []).map(function (s, i) {
+              return '<div class="check-item"><label class="row" style="flex:1;cursor:pointer;"><input type="checkbox"' + (s.done ? ' checked' : '') + ' data-action="td-tog-sub" data-id="' + i + '"/><span style="' + (s.done ? 'text-decoration:line-through;color:#64748B;' : '') + '">' + esc(s.text) + '</span></label><button type="button" class="btn btn-sm btn-icon btn-flat" data-action="td-del-sub" data-id="' + i + '">×</button></div>';
+            }).join('') +
+            '<div class="row-tight"><input id="td-sub-in" class="input" placeholder="Add sub-task..." /><button type="button" class="btn btn-sm btn-sky btn-icon" data-action="td-add-sub">+</button></div>' +
+          '</div>' +
+
+          // 3. Notes (Tap opens Large Note Popup with Save as Learning!)
+          '<div class="card-soft">' +
+            '<strong>3. Notes</strong>' +
+            ((t.notes || []).map(function (n, i) {
+              return '<div class="check-item" style="cursor:pointer;" data-action="td-open-note" data-id="' + i + '"><div style="flex:1;min-width:0;"><div class="tiny mono">' + fmtDate(n.date) + (n.title ? ' • ' + esc(n.title) : '') + '</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(n.text) + '</div></div><button type="button" class="btn btn-sm btn-icon btn-flat" data-action="td-del-note" data-id="' + i + '">×</button></div>';
+            }).join('') || '<div class="tiny">No notes yet.</div>') +
+            '<button type="button" class="btn btn-sm btn-purple" style="align-self:flex-start;" data-action="td-new-note">+ Add Note</button>' +
+          '</div>' +
+
+          // 4. Photos / Files
+          '<div class="card-soft">' +
+            '<strong>4. Photos / Files</strong>' +
+            '<div class="thumb-row">' + (t.attachments || []).map(function (f, i) {
+              return f.type && f.type.indexOf('image/') === 0
+                ? '<div class="thumb"><img src="' + esc(f.dataUrl) + '" data-action="lightbox" data-src="' + esc(f.dataUrl) + '" data-cap="' + esc(f.name) + '"/><button type="button" class="thumb-rm" data-action="td-del-file" data-id="' + i + '">×</button></div>'
+                : '<span class="pill pill-purple"><a href="' + esc(f.dataUrl) + '" download="' + esc(f.name) + '">' + esc(f.name) + '</a> <button type="button" style="border:0;background:none;font-weight:900;cursor:pointer;" data-action="td-del-file" data-id="' + i + '">×</button></span>';
+            }).join('') + '</div>' +
+            '<label class="btn btn-sm" style="align-self:flex-start;cursor:pointer;">+ Upload Photo / PDF / Doc<input type="file" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx" multiple class="hidden" data-file="task-file"/></label>' +
+          '</div>' +
+
+          // 5. Dependent Materials (Click jumps to Materials -> Stock!)
+          '<div class="card-soft">' +
+            '<strong>5. Dependent Materials</strong>' +
+            (t.materials || []).map(function (m, i) {
+              var st = findStockByName(m.name);
+              var have = st ? Number(st.qty) : 0;
+              var short = have < Number(m.qty);
+              return '<div class="check-item" style="cursor:pointer;" data-action="jump-stock" data-id="' + esc(m.name) + '">' +
+                '<div class="row-wrap"><strong>' + esc(m.name) + '</strong><span class="pill ' + (short ? 'pill-rose' : 'pill-emerald') + ' mono">' + (short ? 'Low: need ' + (Number(m.qty) - have) + ' more' : 'OK (' + have + ')') + '</span></div>' +
+                '<button type="button" class="btn btn-sm btn-icon btn-flat" data-action="td-del-mat" data-id="' + i + '">×</button>' +
+              '</div>';
+            }).join('') +
+            '<div class="grid-3"><input id="td-mat-name" class="input" list="stock-dl" placeholder="Material..." /><input id="td-mat-qty" class="input mono" type="number" step="0.1" placeholder="Qty" /><div class="row-tight"><select id="td-mat-unit" class="select">' + UNITS.map(function (u) { return '<option>' + u + '</option>'; }).join('') + '</select><button type="button" class="btn btn-sm btn-emerald btn-icon" data-action="td-add-mat">+</button></div></div>' +
+          '</div>' +
+
+          // 6. Schedule, Links, People, Snags & Tags
+          '<div class="card-soft">' +
+            '<div class="between"><strong>6. Schedule, Links, People, Snags & Tags</strong><span class="pill ' + v.cls + ' mono">' + esc(v.label) + '</span></div>' +
+            '<div class="grid-3">' +
+              '<div><label class="field-label">Start</label><input class="input" type="date" data-td="startDate" value="' + esc(t.startDate || '') + '" /></div>' +
+              '<div><label class="field-label">Planned ETA</label><input class="input" type="date" data-td="plannedEta" value="' + esc(t.plannedEta || '') + '" /></div>' +
+              '<div><label class="field-label">Actual ETA</label><input class="input" type="date" data-td="actualEta" value="' + esc(t.actualEta || '') + '" /></div>' +
+            '</div>' +
+            '<div><label class="field-label">People & Trades</label><div class="row-wrap">' + state.people.map(function (p) {
+              var a = (t.peopleIds || []).indexOf(p.id) !== -1;
+              return '<button type="button" class="pill ' + (a ? 'pill-active' : 'pill-purple') + '" data-action="td-tog-person" data-id="' + esc(p.id) + '">' + esc(p.name) + ' • ' + esc(p.role) + '</button>';
+            }).join('') + '</div></div>' +
+            '<div class="grid-2">' +
+              '<div><label class="field-label">Connected Tasks</label><div class="row-wrap" style="margin-bottom:4px;">' + (t.connected || []).map(function (c, i) { var x = findTask(c.taskId); return x ? '<span class="pill pill-rose">' + esc(c.dir) + ': ' + esc(x.title) + ' <button type="button" style="border:0;background:none;font-weight:900;cursor:pointer;" data-action="td-del-conn" data-id="' + i + '">×</button></span>' : ''; }).join('') + '</div><div class="row-tight"><select id="td-conn-dir" class="select" style="width:104px;"><option>Blocks</option><option>Blocked by</option></select><select id="td-conn-id" class="select"><option value="">Task...</option>' + others.map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(x.title) + '</option>'; }).join('') + '</select><button type="button" class="btn btn-sm btn-icon" data-action="td-add-conn">+</button></div></div>' +
+              '<div><label class="field-label">Related Tasks</label><div class="row-wrap" style="margin-bottom:4px;">' + (t.relatedIds || []).map(function (rid, i) { var x = findTask(rid); return x ? '<span class="pill pill-sky">' + esc(x.title) + ' <button type="button" style="border:0;background:none;font-weight:900;cursor:pointer;" data-action="td-del-rel" data-id="' + i + '">×</button></span>' : ''; }).join('') + '</div><div class="row-tight"><select id="td-rel-id" class="select"><option value="">Task...</option>' + others.map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(x.title) + '</option>'; }).join('') + '</select><button type="button" class="btn btn-sm btn-icon" data-action="td-add-rel">+</button></div></div>' +
+            '</div>' +
+            '<div><label class="field-label">Snags Checklist</label>' + (t.snags || []).map(function (s, i) {
+              return '<div class="check-item" style="margin-bottom:4px;"><label class="row" style="flex:1;cursor:pointer;"><input type="checkbox"' + (s.done ? ' checked' : '') + ' data-action="td-tog-snag" data-id="' + i + '"/><span>' + esc(s.text) + '</span></label><button type="button" class="btn btn-sm btn-icon btn-flat" data-action="td-del-snag" data-id="' + i + '">×</button></div>';
+            }).join('') + '<div class="row-tight"><input id="td-snag-in" class="input" placeholder="Add snag..." /><button type="button" class="btn btn-sm btn-yellow btn-icon" data-action="td-add-snag">+</button></div></div>' +
+            '<div><label class="field-label">Tags</label><div class="row-wrap">' + state.tags.map(function (tg) {
+              var a = (t.tags || []).indexOf(tg) !== -1;
+              return '<button type="button" class="pill ' + (a ? 'pill-active' : 'pill-rose') + '" data-action="td-tog-tag" data-id="' + esc(tg) + '">#' + esc(tg) + '</button>';
+            }).join('') + '</div></div>' +
+          '</div>' +
+          '<datalist id="stock-dl">' + state.stock.map(function (s) { return '<option value="' + esc(s.name) + '"></option>'; }).join('') + '</datalist>' +
+
+          '<div class="between">' +
+            (t.id ? '<button type="button" class="btn btn-sm btn-rose" data-action="td-delete">Delete Task</button>' : '<span></span>') +
+            '<button type="button" class="btn btn-emerald" data-action="td-save">Save Task</button>' +
+          '</div>' +
+        '</div></div>';
+      }
+
+      // ==================== ORDER / RECEIPT MODAL ====================
+      function openOrderModal(prefill) {
+        ui.orderDraft = Object.assign({
+          editId: '', name: '', qty: '', unit: 'bags', taskId: '', date: todayISO(0),
+          vendor: '', note: '', unitCost: '', totalCost: '', matPhotos: [], billFiles: []
+        }, prefill || {});
+        renderOrderModal();
+      }
+
+      function renderOrderModal() {
+        var o = ui.orderDraft;
+        document.getElementById('modal-root').innerHTML =
+          '<div class="modal-backdrop" data-action="close-modal-bg"><div class="modal-card modal-sm">' +
+            '<div class="between"><strong>+ Material Order / Purchase</strong><button type="button" class="btn btn-sm btn-icon" data-action="close-modal">×</button></div>' +
+            '<input class="input" list="stock-dl-o" data-ord="name" value="' + esc(o.name) + '" placeholder="Material name..." />' +
+            '<datalist id="stock-dl-o">' + state.stock.map(function (s) { return '<option value="' + esc(s.name) + '"></option>'; }).join('') + '</datalist>' +
+            '<div class="grid-2"><input class="input mono" type="number" step="0.01" data-ord="qty" value="' + esc(o.qty) + '" placeholder="Qty" /><select class="select" data-ord="unit">' + UNITS.map(function (u) { return '<option' + (o.unit === u ? ' selected' : '') + '>' + u + '</option>'; }).join('') + '</select></div>' +
+            '<div class="grid-2"><input id="ord-uc" class="input mono" type="number" step="0.01" data-ord="unitCost" value="' + esc(o.unitCost) + '" placeholder="₹ / Unit" /><input id="ord-tc" class="input mono" type="number" step="0.01" data-ord="totalCost" value="' + esc(o.totalCost) + '" placeholder="Total ₹" /></div>' +
+            '<div class="grid-2"><input class="input" data-ord="vendor" value="' + esc(o.vendor) + '" placeholder="Vendor" /><input class="input" type="date" data-ord="date" value="' + esc(o.date) + '" /></div>' +
+            '<select class="select" data-ord="taskId"><option value="">Linked Task</option>' + state.tasks.map(function (t) { return '<option value="' + esc(t.id) + '"' + (o.taskId === t.id ? ' selected' : '') + '>' + esc(t.title) + '</option>'; }).join('') + '</select>' +
+            '<input class="input" data-ord="note" value="' + esc(o.note) + '" placeholder="Notes..." />' +
+            '<div class="row-wrap"><label class="btn btn-sm" style="cursor:pointer;">Material Photo<input type="file" accept="image/*" multiple class="hidden" data-file="ord-mat"/></label><label class="btn btn-sm" style="cursor:pointer;">Bill / PDF<input type="file" accept="image/*,.pdf" multiple class="hidden" data-file="ord-bill"/></label></div>' +
+            '<div class="grid-2"><button type="button" class="btn btn-yellow" data-action="ord-save-pending">To Order</button><button type="button" class="btn btn-emerald" data-action="ord-save-paid">Paid</button></div>' +
+          '</div></div>';
+      }
+
+      // ==================== STOCK MODAL ====================
+      function openStockModal(id) {
+        var s = state.stock.find(function (x) { return x.id === id; });
+        if (!s) return;
+        ui.stockDraft = JSON.parse(JSON.stringify(s));
+        renderStockModal();
+      }
+
+      function renderStockModal() {
+        var s = ui.stockDraft;
+        document.getElementById('modal-root').innerHTML =
+          '<div class="modal-backdrop" data-action="close-modal-bg"><div class="modal-card modal-sm">' +
+            '<div class="between"><strong>' + esc(s.name) + '</strong><button type="button" class="btn btn-sm btn-icon" data-action="close-modal">×</button></div>' +
+            '<div class="card-soft"><div class="between"><span class="tiny fw-800">CURRENT STOCK</span><strong class="mono" style="font-size:20px;">' + esc(s.qty) + ' ' + esc(s.unit) + '</strong></div></div>' +
+            '<div class="grid-3"><select id="stk-type" class="select"><option>OUT</option><option>IN</option></select><input id="stk-qty" class="input mono" type="number" step="0.1" placeholder="Qty" /><button type="button" class="btn btn-sky" data-action="stk-apply">Apply</button></div>' +
+            '<div class="col-tight" style="max-height:150px;overflow-y:auto;">' + ((s.history || []).map(function (h) {
+              return '<div class="between tiny"><span><strong class="mono">' + fmtDate(h.date) + '</strong> ' + esc(h.type) + ' ' + esc(h.note || '') + '</span><strong class="mono" style="color:' + (h.delta >= 0 ? '#065F46' : '#9F1239') + ';">' + (h.delta >= 0 ? '+' : '') + h.delta + '</strong></div>';
+            }).join('') || '<div class="tiny">No movement history yet.</div>') + '</div>' +
+            '<button type="button" class="btn btn-emerald" data-action="stk-save">Save</button>' +
+          '</div></div>';
+      }
+
+      // ==================== WORKER EDIT MODAL ====================
+      function openWorkerModal(id) {
+        var w = state.workers.find(function (x) { return x.id === id; });
+        if (!w) return;
+        ui.workerDraft = w;
+        document.getElementById('modal-root').innerHTML =
+          '<div class="modal-backdrop" data-action="close-modal-bg"><div class="modal-card modal-sm">' +
+            '<div class="between"><strong>Edit Worker Log</strong><button type="button" class="btn btn-sm btn-icon" data-action="close-modal">×</button></div>' +
+            '<form id="w-edit-form" class="col-tight">' +
+              '<div class="grid-2"><input class="input" type="date" name="date" value="' + esc(w.date) + '" required /><select class="select" name="role">' + ['Mason', 'Helper', 'Bar Bender', 'Shuttering Carpenter', 'Welder', 'Plumber', 'Electrician'].map(function (r) { return '<option' + (w.role === r ? ' selected' : '') + '>' + r + '</option>'; }).join('') + '</select></div>' +
+              '<div class="grid-2"><input class="input mono" type="number" min="1" name="count" value="' + esc(w.count) + '" required /><input class="input mono" type="number" min="1" name="wage" value="' + esc(w.wage) + '" required /></div>' +
+              '<select class="select" name="taskId"><option value="">Linked Task</option>' + state.tasks.map(function (t) { return '<option value="' + esc(t.id) + '"' + (w.taskId === t.id ? ' selected' : '') + '>' + esc(t.title) + '</option>'; }).join('') + '</select>' +
+              '<input class="input" name="note" value="' + esc(w.note || '') + '" placeholder="Notes..." />' +
+              '<button type="submit" class="btn btn-emerald">Save Log</button>' +
+            '</form></div></div>';
+      }
+
+      // ==================== PERSON MODAL (3 TABS: DETAILS, PAYMENTS, FILES) ====================
+      function openPersonModal(id) { ui.personModalId = id; ui.personTab = 'details'; renderPersonModal(); }
+      function renderPersonModal() {
+        var p = findPerson(ui.personModalId);
+        if (!p) return;
+        var paid = (p.payments || []).reduce(function (s, x) { return s + Number(x.amount || 0); }, 0);
+        var linked = state.tasks.filter(function (t) { return (t.peopleIds || []).indexOf(p.id) !== -1; });
+        var body = '';
+        if (ui.personTab === 'details') {
+          body = '<form id="p-edit-form" class="col-tight">' +
+            '<input class="input" name="name" value="' + esc(p.name) + '" placeholder="Name" required />' +
+            '<div class="grid-2"><input class="input" name="role" value="' + esc(p.role) + '" placeholder="Trade / Role" /><input class="input" name="phone" value="' + esc(p.phone) + '" placeholder="Phone" /></div>' +
+            '<textarea class="textarea" name="notes" placeholder="Notes...">' + esc(p.notes || '') + '</textarea>' +
+            '<button type="submit" class="btn btn-purple">Save Details</button></form>' +
+            '<div class="row-wrap">' + linked.map(function (t) { return '<button type="button" class="pill pill-sky" data-action="open-task" data-id="' + esc(t.id) + '">' + esc(t.title) + '</button>'; }).join('') + '</div>';
+        } else if (ui.personTab === 'payments') {
+          body = '<div class="card-soft" style="background:var(--emerald-soft);"><span class="tiny fw-800">TOTAL PAID</span><strong class="mono" style="font-size:18px;">' + fmtINR(paid) + '</strong></div>' +
+            (p.payments || []).map(function (pay, i) {
+              return '<div class="check-item slate"><div><strong class="mono">' + fmtINR(pay.amount) + '</strong> <span class="pill pill-emerald">' + esc(pay.mode) + '</span><div class="tiny">' + fmtDate(pay.date) + ' ' + esc(pay.ref || '') + ' ' + esc(pay.note || '') + '</div></div><button type="button" class="btn btn-sm btn-icon btn-rose" data-action="p-del-pay" data-id="' + i + '">' + ICONS.trash + '</button></div>';
+            }).join('') +
+            '<form id="p-pay-form" class="col-tight">' +
+              '<div class="grid-3"><input class="input mono" type="number" name="amount" placeholder="₹ Amount" required /><input class="input" type="date" name="date" value="' + todayISO(0) + '" required /><select class="select" name="mode"><option>UPI</option><option>Cash</option><option>Bank Transfer</option></select></div>' +
+              '<div class="grid-2"><input class="input" name="ref" placeholder="Ref / Purpose" /><select class="select" name="taskId"><option value="">Linked Task</option>' + state.tasks.map(function (t) { return '<option value="' + esc(t.id) + '">' + esc(t.title) + '</option>'; }).join('') + '</select></div>' +
+              '<button type="submit" class="btn btn-emerald">Add Payment</button></form>';
+        } else {
+          body = '<div class="thumb-row">' + (p.files || []).map(function (f) {
+            return f.type && f.type.indexOf('image/') === 0
+              ? '<div class="thumb" data-action="lightbox" data-src="' + esc(f.dataUrl) + '" data-cap="' + esc(f.name) + '"><img src="' + esc(f.dataUrl) + '" alt=""/></div>'
+              : '<a class="pill pill-purple" href="' + esc(f.dataUrl) + '" download="' + esc(f.name) + '">' + esc(f.name) + '</a>';
+          }).join('') + '</div>' +
+          '<label class="btn btn-sm btn-purple" style="align-self:flex-start;cursor:pointer;">+ Upload Photo / Receipt PDF<input type="file" accept="image/*,.pdf,.doc,.docx" multiple class="hidden" data-file="person-file"/></label>';
+        }
+        document.getElementById('modal-root').innerHTML =
+          '<div class="modal-backdrop" data-action="close-modal-bg"><div class="modal-card">' +
+            '<div class="between"><strong>' + esc(p.name) + ' • ' + esc(p.role) + '</strong><button type="button" class="btn btn-sm btn-icon" data-action="close-modal">×</button></div>' +
+            '<div class="seg-group">' +
+              '<button type="button" class="btn btn-sm ' + (ui.personTab === 'details' ? 'btn-yellow' : '') + '" data-action="p-tab" data-id="details">Details & Tasks</button>' +
+              '<button type="button" class="btn btn-sm ' + (ui.personTab === 'payments' ? 'btn-yellow' : '') + '" data-action="p-tab" data-id="payments">Payments & History</button>' +
+              '<button type="button" class="btn btn-sm ' + (ui.personTab === 'files' ? 'btn-yellow' : '') + '" data-action="p-tab" data-id="files">Photos & Files</button>' +
+            '</div>' + body + '</div></div>';
+      }
+
+      // ==================== TRUE POINTER + TOUCH FLOAT-AND-MOVE DRAG REORDER ====================
+      var drag = null;
+
+      function startDrag(taskId, startX, startY) {
+        var zone = document.getElementById('active-task-zone');
+        var card = document.querySelector('[data-task-card="' + taskId + '"]');
+        if (!zone || !card || card.getAttribute('data-done') === '1') return;
+
+        var rect = card.getBoundingClientRect();
+        var ghost = card.cloneNode(true);
+        ghost.classList.add('drag-ghost');
+        ghost.style.width = rect.width + 'px';
+        ghost.style.left = rect.left + 'px';
+        ghost.style.top = rect.top + 'px';
+        document.body.appendChild(ghost);
+
+        var placeholder = document.createElement('div');
+        placeholder.className = 'drag-placeholder';
+        placeholder.style.height = rect.height + 'px';
+        card.parentNode.insertBefore(placeholder, card);
+        card.classList.add('is-dragging-source');
+
+        if (navigator.vibrate) { try { navigator.vibrate(15); } catch (e) {} }
+
+        drag = {
+          taskId: taskId, card: card, ghost: ghost, placeholder: placeholder,
+          offsetX: startX - rect.left, offsetY: startY - rect.top
+        };
+      }
+
+      function moveDrag(x, y) {
+        if (!drag) return;
+        drag.ghost.style.left = (x - drag.offsetX) + 'px';
+        drag.ghost.style.top = (y - drag.offsetY) + 'px';
+
+        // Auto-scroll near top/bottom viewport edges
+        if (y < 70) window.scrollBy(0, -10);
+        else if (y > window.innerHeight - 130) window.scrollBy(0, 10);
+
+        var zone = document.getElementById('active-task-zone');
+        if (!zone) return;
+        var siblings = Array.prototype.slice.call(zone.querySelectorAll('.task-card[data-done="0"]'))
+          .filter(function (el) { return el !== drag.card; });
+
+        var placed = false;
+        for (var i = 0; i < siblings.length; i++) {
+          var r = siblings[i].getBoundingClientRect();
+          if (y < r.top + r.height / 2) {
+            zone.insertBefore(drag.placeholder, siblings[i]);
+            placed = true;
+            break;
+          }
+        }
+        if (!placed) zone.appendChild(drag.placeholder);
+      }
+
+      function endDrag() {
+        if (!drag) return;
+        var zone = document.getElementById('active-task-zone');
+        if (zone && drag.placeholder.parentNode === zone) {
+          zone.insertBefore(drag.card, drag.placeholder);
+        }
+        drag.card.classList.remove('is-dragging-source');
+        if (drag.ghost.parentNode) drag.ghost.parentNode.removeChild(drag.ghost);
+        if (drag.placeholder.parentNode) drag.placeholder.parentNode.removeChild(drag.placeholder);
+
+        if (zone) {
+          var ids = Array.prototype.slice.call(zone.querySelectorAll('.task-card[data-done="0"]'))
+            .map(function (el) { return el.getAttribute('data-task-card'); });
+          ids.forEach(function (id, idx) {
+            var tk = findTask(id);
+            if (tk) tk.order = idx;
+          });
+          normalizeOrder();
+          save();
+        }
+        drag = null;
+      }
+
+      // Grip handle immediate drag + Long-press (~220ms) on task title
+      var lpTimer = null, lpStart = null;
+
+      document.addEventListener('pointerdown', function (e) {
+        if (ui.workspace !== 'tasks' || ui.taskView === 'timeline') return;
+        var grip = e.target.closest('[data-drag-grip]');
+        if (grip) {
+          e.preventDefault();
+          startDrag(grip.getAttribute('data-drag-grip'), e.clientX, e.clientY);
+          return;
+        }
+        var lpEl = e.target.closest('[data-longpress]');
+        if (lpEl) {
+          var tid = lpEl.getAttribute('data-longpress');
+          var tk = findTask(tid);
+          if (!tk || tk.status === 'Completed') return;
+          lpStart = { x: e.clientX, y: e.clientY, tid: tid };
+          clearTimeout(lpTimer);
+          lpTimer = setTimeout(function () {
+            if (lpStart) { startDrag(lpStart.tid, lpStart.x, lpStart.y); lpStart = null; }
+          }, 220);
+        }
+      });
+
+      document.addEventListener('pointermove', function (e) {
+        if (lpStart && (Math.abs(e.clientX - lpStart.x) > 8 || Math.abs(e.clientY - lpStart.y) > 8)) {
+          clearTimeout(lpTimer); lpStart = null;
+        }
+        if (drag) { e.preventDefault(); moveDrag(e.clientX, e.clientY); }
+      }, { passive: false });
+
+      document.addEventListener('pointerup', function () {
+        clearTimeout(lpTimer); lpStart = null;
+        if (drag) endDrag();
+      });
+      document.addEventListener('pointercancel', function () {
+        clearTimeout(lpTimer); lpStart = null;
+        if (drag) endDrag();
+      });
+
+      // ==================== MAIN RENDER ====================
+      function render() {
+        try {
+          var main = document.getElementById('main-content');
+          var html = '';
+          if (ui.workspace === 'tasks') html = renderTasksView();
+          else if (ui.workspace === 'learnings') html = renderLearningsView();
+          else if (ui.workspace === 'calendar') html = renderCalendarView();
+          else if (ui.workspace === 'materials') html = renderMaterialsView();
+          else if (ui.workspace === 'workers') html = renderWorkersView();
+          else html = renderPeopleView();
+
+          main.innerHTML = html;
+          syncBottomDock();
+        } catch (err) {
+          showFatal(err && err.message ? err.message : String(err));
+        }
+      }
+
+      // ==================== DELEGATED CLICK HANDLER ====================
+      function closeModal() {
+        ui.taskDraft = null; ui.orderDraft = null; ui.stockDraft = null; ui.workerDraft = null; ui.personModalId = null;
+        document.getElementById('modal-root').innerHTML = '';
+      }
+
+      document.addEventListener('click', function (e) {
+        var el = e.target.closest('[data-action]');
+        if (!el) return;
+        var a = el.getAttribute('data-action');
+        var id = el.getAttribute('data-id');
+
+        if (a === 'toggle-drawer') { ui.drawerOpen = !ui.drawerOpen; syncBottomDock(); }
+        else if (a === 'close-drawer') { ui.drawerOpen = false; syncBottomDock(); }
+        else if (a === 'nav') { ui.workspace = id; ui.drawerOpen = false; ui.search = ''; ui.topicPopoverOpen = false; render(); }
+        else if (a === 'clear-search') { ui.search = ''; render(); }
+        else if (a === 'close-modal') closeModal();
+        else if (a === 'close-modal-bg') { if (e.target === el) closeModal(); }
+        else if (a === 'lightbox') {
+          e.stopPropagation();
+          document.getElementById('lightbox-root').innerHTML = '<div class="modal-backdrop" style="z-index:1300;" data-action="close-lb"><img src="' + esc(el.getAttribute('data-src')) + '" style="max-width:94vw;max-height:84dvh;border:3px solid #fff;border-radius:14px;"/></div>';
+        }
+        else if (a === 'close-lb') document.getElementById('lightbox-root').innerHTML = '';
+
+        // Task card quick actions
+        else if (a === 'set-task-view') { ui.taskView = id; render(); }
+        else if (a === 'new-task') openTaskModal(null);
+        else if (a === 'open-task') { e.stopPropagation(); openTaskModal(id); }
+        else if (a === 'cycle-task-status') {
+          e.stopPropagation();
+          var tk = findTask(id);
+          if (tk) {
+            tk.status = tk.status === 'Completed' ? 'In Progress' : 'Completed';
+            if (tk.status === 'Completed' && !tk.actualEta) tk.actualEta = todayISO(0);
+            normalizeOrder(); save(); render();
+          }
+        }
+        else if (a === 'toggle-preview-item') {
+          e.stopPropagation();
+          var ptk = findTask(el.getAttribute('data-tid'));
+          var kind = el.getAttribute('data-kind');
+          var idx = parseInt(el.getAttribute('data-idx'), 10);
+          if (ptk) {
+            var arr = kind === 'pinned' ? ptk.reminders : ptk.subtasks;
+            if (arr && arr[idx]) { arr[idx].done = !arr[idx].done; save(); render(); }
+          }
+        }
+        else if (a === 'quick-task-note') {
+          e.stopPropagation();
+          var ntk = findTask(id);
+          if (ntk) {
+            openNotePopup({
+              contextLabel: ntk.title, showSaveAsLearning: true, sourceTaskId: ntk.id,
+              onSave: function (res) {
+                if (!res.text.trim()) return;
+                ntk.notes = ntk.notes || [];
+                ntk.notes.push({ id: uid('tn'), date: todayISO(0), title: res.title, text: res.text.trim() });
+                save(); render(); showToast('Note added to task');
+              },
+              onPromote: function (res) {
+                if (!res.text.trim()) return;
+                state.learnings.unshift({ id: uid('l'), date: todayISO(0), topic: state.topics[0], title: res.title, text: res.text.trim(), sourceTaskId: ntk.id, tags: (ntk.tags || []).slice() });
+                save(); showToast('Saved to Learnings');
+              }
+            });
+          }
+        }
+
+        // Global Note Popup
+        else if (a === 'np-close') { ui.notePopup = null; renderNotePopup(); }
+        else if (a === 'np-bg') { if (e.target === el) { ui.notePopup = null; renderNotePopup(); } }
+        else if (a === 'np-topic') { ui.notePopup.text = document.getElementById('np-text').value; ui.notePopup.title = document.getElementById('np-title').value; ui.notePopup.topic = id; renderNotePopup(); }
+        else if (a === 'np-tag') {
+          ui.notePopup.text = document.getElementById('np-text').value; ui.notePopup.title = document.getElementById('np-title').value;
+          var ti = ui.notePopup.tags.indexOf(id); if (ti > -1) ui.notePopup.tags.splice(ti, 1); else ui.notePopup.tags.push(id);
+          renderNotePopup();
+        }
+        else if (a === 'np-save') {
+          ui.notePopup.text = document.getElementById('np-text').value;
+          ui.notePopup.title = document.getElementById('np-title').value;
+          var snap = Object.assign({}, ui.notePopup);
+          var cb = ui.notePopup.onSave;
+          ui.notePopup = null; renderNotePopup();
+          if (cb) cb(snap);
+        }
+        else if (a === 'np-del') { var dcb = ui.notePopup.onDelete; ui.notePopup = null; renderNotePopup(); if (dcb) dcb(); }
+        else if (a === 'np-promote') {
+          ui.notePopup.text = document.getElementById('np-text').value;
+          ui.notePopup.title = document.getElementById('np-title').value;
+          if (ui.notePopup.onPromote) ui.notePopup.onPromote(Object.assign({}, ui.notePopup));
+        }
+
+        // Edit Task Modal
+        else if (a === 'td-add-rem') { var ri = document.getElementById('td-rem-in'); if (ri && ri.value.trim()) { ui.taskDraft.reminders.push({ id: uid('rm'), text: ri.value.trim(), done: false }); renderTaskModal(); } }
+        else if (a === 'td-tog-rem') { ui.taskDraft.reminders[+id].done = !ui.taskDraft.reminders[+id].done; renderTaskModal(); }
+        else if (a === 'td-del-rem') { ui.taskDraft.reminders.splice(+id, 1); renderTaskModal(); }
+        else if (a === 'td-add-sub') { var si = document.getElementById('td-sub-in'); if (si && si.value.trim()) { ui.taskDraft.subtasks.push({ id: uid('s'), text: si.value.trim(), done: false }); renderTaskModal(); } }
+        else if (a === 'td-tog-sub') { ui.taskDraft.subtasks[+id].done = !ui.taskDraft.subtasks[+id].done; renderTaskModal(); }
+        else if (a === 'td-del-sub') { ui.taskDraft.subtasks.splice(+id, 1); renderTaskModal(); }
+        else if (a === 'td-new-note') {
+          openNotePopup({
+            contextLabel: ui.taskDraft.title || 'Task', showSaveAsLearning: true,
+            onSave: function (res) { if (res.text.trim()) { ui.taskDraft.notes.push({ id: uid('tn'), date: todayISO(0), title: res.title, text: res.text.trim() }); renderTaskModal(); } },
+            onPromote: function (res) { if (res.text.trim()) { state.learnings.unshift({ id: uid('l'), date: todayISO(0), topic: state.topics[0], title: res.title, text: res.text.trim(), sourceTaskId: ui.taskDraft.id || '', tags: (ui.taskDraft.tags || []).slice() }); save(); showToast('Saved to Learnings'); } }
+          });
+        }
+        else if (a === 'td-open-note') {
+          if (e.target.closest('[data-action="td-del-note"]')) return;
+          var ni = +id, nt = ui.taskDraft.notes[ni];
+          openNotePopup({
+            title: nt.title, text: nt.text, date: nt.date, contextLabel: ui.taskDraft.title, showSaveAsLearning: true,
+            onSave: function (res) { ui.taskDraft.notes[ni].title = res.title; ui.taskDraft.notes[ni].text = res.text; renderTaskModal(); },
+            onDelete: function () { ui.taskDraft.notes.splice(ni, 1); renderTaskModal(); },
+            onPromote: function (res) { state.learnings.unshift({ id: uid('l'), date: todayISO(0), topic: state.topics[0], title: res.title, text: res.text, sourceTaskId: ui.taskDraft.id || '', tags: (ui.taskDraft.tags || []).slice() }); save(); showToast('Saved to Learnings'); }
+          });
+        }
+        else if (a === 'td-del-note') { e.stopPropagation(); ui.taskDraft.notes.splice(+id, 1); renderTaskModal(); }
+        else if (a === 'td-del-file') { ui.taskDraft.attachments.splice(+id, 1); renderTaskModal(); }
+        else if (a === 'td-add-mat') {
+          var mn = document.getElementById('td-mat-name').value.trim(), mq = Number(document.getElementById('td-mat-qty').value) || 0, mu = document.getElementById('td-mat-unit').value;
+          if (mn && mq > 0) { ui.taskDraft.materials.push({ id: uid('tm'), name: mn, qty: mq, unit: mu }); renderTaskModal(); }
+        }
+        else if (a === 'td-del-mat') { e.stopPropagation(); ui.taskDraft.materials.splice(+id, 1); renderTaskModal(); }
+        else if (a === 'td-tog-person') { var pi = ui.taskDraft.peopleIds.indexOf(id); if (pi > -1) ui.taskDraft.peopleIds.splice(pi, 1); else ui.taskDraft.peopleIds.push(id); renderTaskModal(); }
+        else if (a === 'td-tog-tag') { var tgI = ui.taskDraft.tags.indexOf(id); if (tgI > -1) ui.taskDraft.tags.splice(tgI, 1); else ui.taskDraft.tags.push(id); renderTaskModal(); }
+        else if (a === 'td-add-conn') { var cid = document.getElementById('td-conn-id').value; if (cid) { ui.taskDraft.connected.push({ taskId: cid, dir: document.getElementById('td-conn-dir').value }); renderTaskModal(); } }
+        else if (a === 'td-del-conn') { ui.taskDraft.connected.splice(+id, 1); renderTaskModal(); }
+        else if (a === 'td-add-rel') { var rid = document.getElementById('td-rel-id').value; if (rid && ui.taskDraft.relatedIds.indexOf(rid) === -1) { ui.taskDraft.relatedIds.push(rid); renderTaskModal(); } }
+        else if (a === 'td-del-rel') { ui.taskDraft.relatedIds.splice(+id, 1); renderTaskModal(); }
+        else if (a === 'td-add-snag') { var sni = document.getElementById('td-snag-in'); if (sni && sni.value.trim()) { ui.taskDraft.snags.push({ id: uid('sn'), text: sni.value.trim(), done: false }); renderTaskModal(); } }
+        else if (a === 'td-tog-snag') { ui.taskDraft.snags[+id].done = !ui.taskDraft.snags[+id].done; renderTaskModal(); }
+        else if (a === 'td-del-snag') { ui.taskDraft.snags.splice(+id, 1); renderTaskModal(); }
+        else if (a === 'td-save') {
+          if (!ui.taskDraft.title.trim()) { showToast('Enter task title', true); return; }
+          if (ui.taskDraft.status === 'Completed' && !ui.taskDraft.actualEta) ui.taskDraft.actualEta = todayISO(0);
+          if (ui.taskDraft.id) { var ix = state.tasks.findIndex(function (x) { return x.id === ui.taskDraft.id; }); if (ix > -1) state.tasks[ix] = ui.taskDraft; }
+          else { ui.taskDraft.id = uid('t'); ui.taskDraft.order = 0; state.tasks.unshift(ui.taskDraft); }
+          normalizeOrder(); save(); closeModal(); render(); showToast('Task saved');
+        }
+        else if (a === 'td-delete') { state.tasks = state.tasks.filter(function (x) { return x.id !== ui.taskDraft.id; }); save(); closeModal(); render(); showToast('Task deleted'); }
+
+        // Deep-link to Materials -> Stock
+        else if (a === 'jump-stock') {
+          e.stopPropagation(); closeModal();
+          var st = findStockByName(id);
+          ui.workspace = 'materials'; ui.matTab = 'stock';
+          if (st) {
+            ui.highlightStockId = st.id; render();
+            setTimeout(function () {
+              var c = document.getElementById('stock-' + st.id);
+              if (c && c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              openStockModal(st.id);
+            }, 80);
+          } else render();
+        }
+
+        // Learnings
+        else if (a === 'filter-learn-topic') { e.stopPropagation(); ui.learnFilterTopic = id; ui.learnFilterTag = ''; render(); }
+        else if (a === 'filter-learn-tag') { e.stopPropagation(); ui.learnFilterTag = id; ui.learnFilterTopic = ''; render(); }
+        else if (a === 'clear-learn-filter') { ui.learnFilterTopic = ''; ui.learnFilterTag = ''; render(); }
+        else if (a === 'open-learning') {
+          var ln = state.learnings.find(function (x) { return x.id === id; });
+          if (ln) openNotePopup({
+            title: ln.title, text: ln.text, date: ln.date, isLearning: true, topic: ln.topic, tags: (ln.tags || []).slice(),
+            onSave: function (r) { ln.title = r.title; ln.text = r.text; ln.topic = r.topic; ln.tags = r.tags; save(); render(); showToast('Learning updated'); },
+            onDelete: function () { state.learnings = state.learnings.filter(function (x) { return x.id !== id; }); save(); render(); showToast('Deleted'); }
+          });
+        }
+        else if (a === 'toggle-topic-pop') { ui.topicPopoverOpen = !ui.topicPopoverOpen; syncBottomDock(); }
+        else if (a === 'pick-comp-topic') { ui.composerTopic = id; syncBottomDock(); }
+        else if (a === 'add-comp-topic') {
+          var tv = (document.getElementById('pop-new-topic') || {}).value || '';
+          tv = tv.trim(); if (tv && state.topics.indexOf(tv) === -1) state.topics.push(tv);
+          if (tv) ui.composerTopic = tv; save(); syncBottomDock();
+        }
+        else if (a === 'toggle-comp-tag') {
+          var ci = ui.composerTags.indexOf(id); if (ci > -1) ui.composerTags.splice(ci, 1); else ui.composerTags.push(id); syncBottomDock();
+        }
+        else if (a === 'add-comp-tag') {
+          var tgv = (document.getElementById('pop-new-tag') || {}).value || '';
+          tgv = tgv.trim().replace(/^#+/, ''); if (tgv && state.tags.indexOf(tgv) === -1) state.tags.push(tgv);
+          if (tgv && ui.composerTags.indexOf(tgv) === -1) ui.composerTags.push(tgv); save(); syncBottomDock();
+        }
+        else if (a === 'expand-learning') {
+          openNotePopup({
+            title: '', text: ui.composerText, date: todayISO(0), isLearning: true, topic: ui.composerTopic, tags: ui.composerTags.slice(),
+            onSave: function (r) {
+              if (!r.text.trim()) return;
+              state.learnings.unshift({ id: uid('l'), date: todayISO(0), topic: r.topic, title: r.title, text: r.text.trim(), sourceTaskId: '', tags: r.tags });
+              ui.composerText = ''; ui.composerTags = []; ui.topicPopoverOpen = false; save(); render(); showToast('Learning saved');
+            }
+          });
+        }
+        else if (a === 'save-quick-learn') {
+          var qt = (document.getElementById('quick-learn-in') || {}).value || ui.composerText;
+          if (!qt.trim()) { showToast('Write a learning first', true); return; }
+          state.learnings.unshift({ id: uid('l'), date: todayISO(0), topic: ui.composerTopic, title: '', text: qt.trim(), sourceTaskId: '', tags: ui.composerTags.slice() });
+          ui.composerText = ''; ui.composerTags = []; ui.topicPopoverOpen = false; save(); render(); showToast('Learning saved');
+        }
+
+        // Calendar
+        else if (a === 'cal-prev') { ui.calMonth--; if (ui.calMonth < 0) { ui.calMonth = 11; ui.calYear--; } render(); }
+        else if (a === 'cal-next') { ui.calMonth++; if (ui.calMonth > 11) { ui.calMonth = 0; ui.calYear++; } render(); }
+        else if (a === 'cal-today') { var nd = new Date(); ui.calYear = nd.getFullYear(); ui.calMonth = nd.getMonth(); ui.calSelected = todayISO(0); render(); }
+        else if (a === 'cal-sel') { ui.calSelected = id; render(); }
+        else if (a === 'cal-focus-add') { var ei = document.getElementById('ev-title-in'); if (ei) { ei.scrollIntoView({ behavior: 'smooth', block: 'center' }); ei.focus(); } }
+        else if (a === 'del-event') { state.events = state.events.filter(function (ev) { return ev.id !== id; }); save(); render(); }
+
+        // Materials
+        else if (a === 'set-mat-tab') { ui.matTab = id; ui.highlightStockId = ''; render(); }
+        else if (a === 'new-order') openOrderModal();
+        else if (a === 'edit-order') { var eo = state.orders.find(function (x) { return x.id === id; }); if (eo) openOrderModal(Object.assign({ editId: eo.id }, eo)); }
+        else if (a === 'del-order') { state.orders = state.orders.filter(function (x) { return x.id !== id; }); save(); render(); }
+        else if (a === 'order-receive') { var ro = state.orders.find(function (x) { return x.id === id; }); if (ro) openOrderModal({ editId: ro.id, name: ro.name, qty: ro.qty, unit: ro.unit, taskId: ro.taskId, vendor: ro.vendor, note: ro.note, unitCost: ro.estUnit || '', totalCost: ro.estUnit ? ro.qty * ro.estUnit : '' }); }
+        else if (a === 'order-from-stock') { var fs = state.stock.find(function (x) { return x.id === id; }); if (fs) openOrderModal({ name: fs.name, unit: fs.unit, unitCost: fs.lastPrice || '' }); }
+        else if (a === 'ord-save-pending') {
+          var o = ui.orderDraft; if (!o.name.trim() || !(Number(o.qty) > 0)) { showToast('Enter material & qty', true); return; }
+          var obj = { id: o.editId || uid('o'), name: o.name.trim(), qty: Number(o.qty), unit: o.unit, taskId: o.taskId, date: o.date, estUnit: Number(o.unitCost) || 0, vendor: o.vendor, note: o.note };
+          if (o.editId) { var oix = state.orders.findIndex(function (x) { return x.id === o.editId; }); if (oix > -1) state.orders[oix] = obj; } else state.orders.unshift(obj);
+          save(); closeModal(); ui.matTab = 'orders'; render(); showToast('Saved to To Order');
+        }
+        else if (a === 'ord-save-paid') {
+          var op = ui.orderDraft; if (!op.name.trim() || !(Number(op.qty) > 0)) { showToast('Enter material & qty', true); return; }
+          var qv = Number(op.qty), tv2 = Number(op.totalCost) || (Number(op.unitCost) || 0) * qv, uc = qv > 0 ? tv2 / qv : 0;
+          state.receipts.unshift({ id: uid('r'), name: op.name.trim(), qty: qv, unit: op.unit, totalCost: tv2, unitCost: uc, vendor: op.vendor, taskId: op.taskId, date: op.date, note: op.note, matPhotos: op.matPhotos || [], billFiles: op.billFiles || [] });
+          if (op.editId) state.orders = state.orders.filter(function (x) { return x.id !== op.editId; });
+          var stkItem = findStockByName(op.name);
+          if (stkItem) { stkItem.qty = Number(stkItem.qty) + qv; stkItem.lastPrice = uc; stkItem.lastUpdated = op.date; stkItem.history = stkItem.history || []; stkItem.history.unshift({ id: uid('sh'), date: op.date, delta: qv, type: 'IN', note: op.vendor || 'Paid receipt' }); }
+          else state.stock.unshift({ id: uid('st'), name: op.name.trim(), unit: op.unit, qty: qv, minQty: Math.max(1, Math.round(qv * 0.25)), avgPrice: uc, lastPrice: uc, lastUpdated: op.date, notes: '', history: [{ id: uid('sh'), date: op.date, delta: qv, type: 'IN', note: op.vendor || 'Opening' }] });
+          save(); closeModal(); ui.matTab = 'receipts'; render(); showToast('Paid & Stock updated');
+        }
+        else if (a === 'del-receipt') { state.receipts = state.receipts.filter(function (x) { return x.id !== id; }); save(); render(); }
+        else if (a === 'stock-adj') {
+          var sO = state.stock.find(function (x) { return x.id === id; }), dlt = Number(el.getAttribute('data-delta')) || 0;
+          if (sO) { sO.qty = Math.max(0, Number(sO.qty) + dlt); sO.lastUpdated = todayISO(0); sO.history = sO.history || []; sO.history.unshift({ id: uid('sh'), date: todayISO(0), delta: dlt, type: dlt > 0 ? 'IN' : 'OUT', note: 'Quick adjust' }); save(); render(); }
+        }
+        else if (a === 'open-stock') openStockModal(id);
+        else if (a === 'stk-apply') {
+          var sq = Number(document.getElementById('stk-qty').value) || 0, stp = document.getElementById('stk-type').value;
+          if (!sq) return;
+          var sg = stp === 'OUT' ? -Math.abs(sq) : Math.abs(sq);
+          ui.stockDraft.qty = Math.max(0, Number(ui.stockDraft.qty) + sg);
+          ui.stockDraft.history = ui.stockDraft.history || [];
+          ui.stockDraft.history.unshift({ id: uid('sh'), date: todayISO(0), delta: sg, type: stp, note: 'Manual adjust' });
+          renderStockModal();
+        }
+        else if (a === 'stk-save') {
+          var six = state.stock.findIndex(function (x) { return x.id === ui.stockDraft.id; });
+          if (six > -1) state.stock[six] = ui.stockDraft;
+          save(); closeModal(); render(); showToast('Stock updated');
+        }
+
+        // Workers
+        else if (a === 'toggle-w-paid') { var wk = state.workers.find(function (x) { return x.id === id; }); if (wk) { wk.paid = !wk.paid; save(); render(); } }
+        else if (a === 'edit-w') openWorkerModal(id);
+        else if (a === 'del-w') { state.workers = state.workers.filter(function (x) { return x.id !== id; }); save(); render(); }
+
+        // People
+        else if (a === 'open-person') openPersonModal(id);
+        else if (a === 'new-person') { var np2 = { id: uid('p'), name: 'New Contact', role: 'Contractor', phone: '', notes: '', files: [], payments: [] }; state.people.unshift(np2); save(); openPersonModal(np2.id); }
+        else if (a === 'p-tab') { ui.personTab = id; renderPersonModal(); }
+        else if (a === 'p-del-pay') { var pp = findPerson(ui.personModalId); if (pp) { pp.payments.splice(+id, 1); save(); renderPersonModal(); render(); } }
+
+        // Backup
+        else if (a === 'export-json') {
+          try {
+            var b = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            var u = URL.createObjectURL(b);
+            var al = document.createElement('a'); al.href = u; al.download = 'sitecraft-backup-' + todayISO(0) + '.json'; al.click(); URL.revokeObjectURL(u);
+            ui.drawerOpen = false; syncBottomDock(); showToast('Backup exported');
+          } catch (err) { showToast('Export unavailable in preview', true); }
+        }
+        else if (a === 'import-json') document.getElementById('import-json-input').click();
+        else if (a === 'reset-demo') { state = buildDemoState(); save(); ui.drawerOpen = false; render(); showToast('Demo data restored'); }
+      });
+
+      // ==================== INPUT, CHANGE & SUBMIT ====================
+      document.addEventListener('input', function (e) {
+        var el = e.target;
+        if (el.id === 'safari-search-input') { ui.search = el.value; render(); }
+        else if (el.id === 'quick-learn-in') { ui.composerText = el.value; }
+        else if (el.hasAttribute('data-td') && ui.taskDraft) { ui.taskDraft[el.getAttribute('data-td')] = el.value; }
+        else if (el.hasAttribute('data-ord') && ui.orderDraft) {
+          var k = el.getAttribute('data-ord'); ui.orderDraft[k] = el.value;
+          var q = Number(ui.orderDraft.qty) || 0;
+          if (k === 'unitCost' && q > 0) { ui.orderDraft.totalCost = (Number(el.value) * q).toFixed(2).replace(/\.00$/, ''); var tc = document.getElementById('ord-tc'); if (tc) tc.value = ui.orderDraft.totalCost; }
+          else if (k === 'totalCost' && q > 0) { ui.orderDraft.unitCost = (Number(el.value) / q).toFixed(2).replace(/\.00$/, ''); var uc = document.getElementById('ord-uc'); if (uc) uc.value = ui.orderDraft.unitCost; }
+        }
+      });
+
+      document.addEventListener('change', function (e) {
+        var el = e.target;
+        if (el.hasAttribute('data-td') && ui.taskDraft) { ui.taskDraft[el.getAttribute('data-td')] = el.value; return; }
+        if (el.id === 'import-json-input' && el.files && el.files[0]) {
+          var fr = new FileReader();
+          fr.onload = function (ev) {
+            try { var p = JSON.parse(ev.target.result); if (p && Array.isArray(p.tasks)) { state = Object.assign(buildDemoState(), p); save(); ui.drawerOpen = false; render(); showToast('Backup imported'); } }
+            catch (err) { showToast('Invalid JSON file', true); }
+          };
+          fr.readAsText(el.files[0]); el.value = ''; return;
+        }
+        var fk = el.getAttribute('data-file');
+        if (fk && el.files && el.files.length) {
+          Array.prototype.forEach.call(el.files, function (file) {
+            readFile(file, function (res) {
+              if (fk === 'task-file' && ui.taskDraft) { ui.taskDraft.attachments.push(res); renderTaskModal(); }
+              else if (fk === 'ord-mat' && ui.orderDraft) { ui.orderDraft.matPhotos.push(res); }
+              else if (fk === 'ord-bill' && ui.orderDraft) { ui.orderDraft.billFiles.push(res); }
+              else if (fk === 'person-file') { var p = findPerson(ui.personModalId); if (p) { p.files = p.files || []; p.files.push(res); save(); renderPersonModal(); } }
+              showToast('Attached ' + file.name);
+            });
+          });
+          el.value = '';
+        }
+      });
+
+      document.addEventListener('submit', function (e) {
+        var f = e.target; if (!f || !f.id) return;
+        e.preventDefault();
+        if (f.id === 'event-add-form') {
+          state.events.unshift({ id: uid('ev'), date: ui.calSelected, title: f.elements.title.value.trim(), type: f.elements.type.value, note: f.elements.note.value.trim() });
+          save(); render(); showToast('Event added');
+        } else if (f.id === 'worker-add-form') {
+          state.workers.unshift({ id: uid('w'), date: f.elements.date.value, role: f.elements.role.value, count: Number(f.elements.count.value) || 1, wage: Number(f.elements.wage.value) || 0, taskId: f.elements.taskId.value, paid: false, note: f.elements.note.value.trim() });
+          save(); render(); showToast('Worker log added');
+        } else if (f.id === 'w-edit-form' && ui.workerDraft) {
+          var w = ui.workerDraft;
+          w.date = f.elements.date.value; w.role = f.elements.role.value; w.count = Number(f.elements.count.value) || 1; w.wage = Number(f.elements.wage.value) || 0; w.taskId = f.elements.taskId.value; w.note = f.elements.note.value.trim();
+          save(); closeModal(); render(); showToast('Updated');
+        } else if (f.id === 'p-edit-form') {
+          var p = findPerson(ui.personModalId);
+          if (p) { p.name = f.elements.name.value.trim(); p.role = f.elements.role.value.trim(); p.phone = f.elements.phone.value.trim(); p.notes = f.elements.notes.value.trim(); save(); renderPersonModal(); render(); showToast('Saved'); }
+        } else if (f.id === 'p-pay-form') {
+          var pp = findPerson(ui.personModalId);
+          if (pp) { pp.payments = pp.payments || []; pp.payments.unshift({ id: uid('py'), amount: Number(f.elements.amount.value) || 0, date: f.elements.date.value, mode: f.elements.mode.value, ref: f.elements.ref.value.trim(), taskId: f.elements.taskId.value, note: '' }); save(); renderPersonModal(); render(); showToast('Payment added'); }
+        }
+      });
+
+      // ==================== SYNCHRONOUS FIRST RENDER ====================
+      function boot() {
+        loadLocal();
+        normalizeOrder();
+        render();
+        hydrateIDB();
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+      else boot();
+    })();
+  </script>
+</body>
+</html>
